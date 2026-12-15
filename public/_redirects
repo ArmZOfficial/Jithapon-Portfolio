@@ -1,0 +1,2 @@
+# Netlify: send every route to the Vue app (vue-router uses history mode)
+/*    /index.html   200
