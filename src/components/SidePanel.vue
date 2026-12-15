@@ -224,7 +224,7 @@ watch(
 
 .side-panel__scroll {
   display: grid;
-  grid-template-columns: min(26%, 17rem) minmax(0, 1fr);
+  grid-template-columns: min(30%, 19rem) minmax(0, 1fr);
   align-items: start;
   align-content: start;
   gap: clamp(1.5rem, 3vw, 3.5rem);
