@@ -81,6 +81,8 @@ const FACE = {
   /** how far the head follows the pointer while held, and how far it may go */
   follow: 0.55,
   maxPull: 0.6,
+  /** soft ceiling when pulling upward so the hair never overlaps "Hello, my name is …" */
+  maxPullUp: 0.11,
   /** shrinks while held, more the further it is pulled */
   shrink: 0.1,
   shrinkPerPull: 0.12,
@@ -349,9 +351,10 @@ export class Mascot implements Grabbable {
     }
 
     if (this.grabbed) {
-      // follow the pointer (in head units), on a leash
+      // follow the pointer (in head units), on a leash — with a soft ceiling below the title
       const tx = ((this.pointer.x - this.grabAt.x) / this.size) * FACE.follow
-      const ty = ((this.pointer.y - this.grabAt.y) / this.size) * FACE.follow
+      const rawTy = ((this.pointer.y - this.grabAt.y) / this.size) * FACE.follow
+      const ty = rawTy > 0 ? FACE.maxPullUp * Math.tanh(rawTy / FACE.maxPullUp) : rawTy
       const len = Math.hypot(tx, ty)
       const k = len > FACE.maxPull ? FACE.maxPull / len : 1
       this.pull.x = damp(this.pull.x, tx * k, 14, delta)
