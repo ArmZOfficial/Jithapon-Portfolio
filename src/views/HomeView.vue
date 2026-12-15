@@ -85,7 +85,7 @@ watch(
 
 <template>
   <main class="home" :class="{ 'is-hero': !appState.panelOpen }">
-    <h1 class="sr-only">{{ profile.name }}</h1>
+    <h1 class="sr-only">{{ profile.fullName }}</h1>
     <h2 class="sr-only">{{ profile.title }}</h2>
 
     <div v-show="showHeroControls && !appState.panelOpen" ref="toggleWrap" class="home__toggle-wrap">
