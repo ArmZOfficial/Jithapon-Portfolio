@@ -97,7 +97,10 @@ watch(
         aria-controls="side-panel"
         @click="appState.panelOpen = true"
       >
-        who? + work →
+        who? + work
+        <svg class="home__toggle-arrow" viewBox="0 0 20 14" aria-hidden="true">
+          <path d="M2 7.5 Q9 6.5 17 7 M12 2.5 L17.5 7 L11.5 11.5" />
+        </svg>
       </button>
     </div>
 
@@ -140,6 +143,9 @@ watch(
 }
 
 .home__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   padding: 0.5rem 0.85rem;
   border: 3px solid var(--c-ink);
   border-radius: 999px;
@@ -155,6 +161,16 @@ watch(
     translate: 0 -2px;
     rotate: 2deg;
   }
+}
+
+.home__toggle-arrow {
+  width: 1em;
+  height: 0.7em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .home__switch {

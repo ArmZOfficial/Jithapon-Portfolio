@@ -98,7 +98,10 @@ watch(
         aria-controls="side-panel"
         @click="appState.panelOpen = false"
       >
-        ← close
+        <svg class="side-panel__close-arrow" viewBox="0 0 20 14" aria-hidden="true">
+          <path d="M18 7.5 Q11 6.5 3 7 M8 2.5 L2.5 7 L8.5 11.5" />
+        </svg>
+        close
       </button>
       <ThemeSwitch />
     </header>
@@ -219,7 +222,18 @@ watch(
   @media (max-width: 900px) {
     display: inline-flex;
     align-items: center;
+    gap: 0.4rem;
   }
+}
+
+.side-panel__close-arrow {
+  width: 1em;
+  height: 0.7em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .side-panel__scroll {

@@ -33,7 +33,9 @@ const bounce = () => split && bounceChars(split.chars)
     @mouseenter="bounce"
     @focus="bounce"
   >
-    <span class="cta__icon" aria-hidden="true">→</span>
+    <svg class="cta__icon" viewBox="0 0 20 14" aria-hidden="true">
+      <path d="M2 7.5 Q9 6.5 17 7 M12 2.5 L17.5 7 L11.5 11.5" />
+    </svg>
     <span ref="labelEl" class="cta__label">{{ label }}</span>
   </a>
 </template>
@@ -51,6 +53,13 @@ const bounce = () => split && bounceChars(split.chars)
 }
 
 .cta__icon {
+  width: 1.05em;
+  height: 0.75em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   transition: translate 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 </style>

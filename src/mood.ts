@@ -86,7 +86,7 @@ export function setupMood(): () => void {
     // the night-shift alter ego grins a bit more mischievously
     const face = appState.theme === 'dark' && appState.mood === 'idle' ? '>:)' : FACES[appState.mood]
     // the face stays up front where a narrow tab shows it; the role is there for bookmarks and search
-    document.title = `${profile.name} ${face} · ${profile.title}`
+    document.title = `${profile.name} ${face} | ${profile.title}`
   })
 
   return () => {

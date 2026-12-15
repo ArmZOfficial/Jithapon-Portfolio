@@ -5,7 +5,7 @@ import { appState, prefersReducedMotion } from '@/stores/app'
 import { markerFontReady } from '@/utils/fonts'
 
 const MIN_TIME = 900 // ms — long enough to read, short enough not to annoy
-const NOTES = ['sharpening markers…', 'drawing my face…', 'finding the good pen…']
+const NOTES = ['sharpening markers...', 'drawing my face...', 'finding the good pen...']
 
 const root = ref<HTMLElement | null>(null)
 const percent = ref(0)

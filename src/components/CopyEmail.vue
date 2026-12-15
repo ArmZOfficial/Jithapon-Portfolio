@@ -67,7 +67,9 @@ const bounce = () => emailSplit && !timeline?.isActive() && bounceChars(emailSpl
 
 <template>
   <button type="button" class="copy cta label" @click="copy" @mouseenter="bounce" @focus="bounce">
-    <span class="copy__icon" aria-hidden="true">→</span>
+    <svg class="copy__icon" viewBox="0 0 20 14" aria-hidden="true">
+      <path d="M2 7.5 Q9 6.5 17 7 M12 2.5 L17.5 7 L11.5 11.5" />
+    </svg>
     <span class="copy__labels">
       <span ref="emailEl" class="copy__email">{{ email }}</span>
       <span ref="copiedEl" class="copy__copied" aria-hidden="true">Copied!</span>
@@ -94,6 +96,13 @@ const bounce = () => emailSplit && !timeline?.isActive() && bounceChars(emailSpl
 }
 
 .copy__icon {
+  width: 1.05em;
+  height: 0.75em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   transition: translate 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 

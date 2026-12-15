@@ -133,12 +133,14 @@ defineExpose({ open, close })
           data-pop
           @click="close"
         >
-          <span aria-hidden="true">✕</span>
+          <svg class="lightbox__icon" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4 4 L16 16 M16 4 L4 16" />
+          </svg>
         </button>
       </header>
 
       <div ref="stage" class="lightbox__stage">
-        <p v-if="imageFailed" role="status">This screenshot couldn’t load.</p>
+        <p v-if="imageFailed" role="status">This screenshot couldn't load.</p>
         <img
           v-else
           :key="image"
@@ -151,14 +153,18 @@ defineExpose({ open, close })
 
       <div v-if="count > 1" class="lightbox__controls">
         <button class="lightbox__button" type="button" aria-label="Previous screenshot" data-pop @click="step(-1)">
-          <span aria-hidden="true">←</span>
+          <svg class="lightbox__icon" viewBox="0 0 20 14" aria-hidden="true">
+            <path d="M18 7.5 Q11 6.5 3 7 M8 2.5 L2.5 7 L8.5 11.5" />
+          </svg>
         </button>
         <p class="lightbox__count label" role="status">
           <span aria-hidden="true">{{ index + 1 }} / {{ count }}</span>
           <span class="sr-only">Screenshot {{ index + 1 }} of {{ count }}</span>
         </p>
         <button class="lightbox__button" type="button" aria-label="Next screenshot" data-pop @click="step(1)">
-          <span aria-hidden="true">→</span>
+          <svg class="lightbox__icon" viewBox="0 0 20 14" aria-hidden="true">
+            <path d="M2 7.5 Q9 6.5 17 7 M12 2.5 L17.5 7 L11.5 11.5" />
+          </svg>
         </button>
       </div>
     </div>
@@ -330,5 +336,14 @@ defineExpose({ open, close })
       background: color-mix(in srgb, var(--c-accent) 25%, var(--c-bg));
     }
   }
+}
+.lightbox__icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 </style>

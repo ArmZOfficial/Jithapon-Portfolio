@@ -58,9 +58,9 @@ function drawHand(ctx: Ctx, rand: Rand) {
     [62, 92],
     [104, 74],
     [150, 82],
-    [232, 88],
-    [252, 106],
-    [234, 126],
+    [228, 88],
+    [246, 106],
+    [230, 126],
     [172, 128],
     [182, 150],
     [164, 176],
@@ -218,7 +218,7 @@ function drawDragLabel(ctx: Ctx, rand: Rand) {
 }
 
 /** Reach finger: visible rest length and where its root hides under the fist (cell px, mirrored). */
-export const REACH_FINGER = { tip: 4, root: 90, top: 86, bottom: 128 }
+export const REACH_FINGER = { tip: -2, root: 90, top: 86, bottom: 128 }
 
 /**
  * The same chunky hand as the pull-cord one (drawHand), mirrored to point LEFT and with the index
@@ -270,13 +270,15 @@ function drawReachFinger(ctx: Ctx, _rand: Rand) {
   const { tip, root, top, bottom } = REACH_FINGER
   const w = root - tip
   const mid = (top + bottom) / 2
+  // leave room past the path for half the 11px stroke + shader boil/clamp so the rounded tip never clips at x = 0
+  const pad = 10
   ctx.save()
   ctx.scale(CELL / w, 1)
   ctx.beginPath()
   ctx.moveTo(w + 10, top)
-  ctx.lineTo(20, top)
-  ctx.quadraticCurveTo(2, top + 1, 2, mid)
-  ctx.quadraticCurveTo(2, bottom - 1, 20, bottom)
+  ctx.lineTo(pad + 18, top)
+  ctx.quadraticCurveTo(pad, top + 1, pad, mid)
+  ctx.quadraticCurveTo(pad, bottom - 1, pad + 18, bottom)
   ctx.lineTo(w + 10, bottom)
   paint(ctx, { fill: PAPER, stroke: 11 })
   ctx.restore()

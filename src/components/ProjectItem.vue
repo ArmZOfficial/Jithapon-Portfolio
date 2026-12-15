@@ -183,16 +183,18 @@ function leaveProject() {
 
   li {
     position: relative;
-    padding-left: 1.5rem;
+    padding-left: 1.25rem;
 
-    // hand-lettered arrow bullet in the accent ink
+    // small hand-drawn marker dot in the accent ink
     &::before {
-      content: '→';
+      content: '';
       position: absolute;
-      left: 0;
-      top: -0.05em;
-      font-family: var(--font-display);
-      color: var(--c-accent);
+      left: 0.1rem;
+      top: 0.52em;
+      width: 0.45rem;
+      height: 0.45rem;
+      border-radius: 52% 44% 56% 42% / 44% 55% 45% 56%;
+      background: var(--c-accent);
     }
   }
 }
