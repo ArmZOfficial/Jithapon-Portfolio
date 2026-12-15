@@ -36,18 +36,24 @@ function reveal() {
 
   timeline?.kill()
   timeline = gsap
-    .timeline({ delay: 0.25 })
+    .timeline({ delay: 0.12 })
     .fromTo(
       chars,
-      { yPercent: 120, rotation: () => gsap.utils.random(-25, 25), opacity: 0 },
-      { yPercent: 0, rotation: 0, opacity: 1, duration: 0.55, ease: 'back.out(2)', stagger: 0.008 },
+      { yPercent: 110, rotation: () => gsap.utils.random(-18, 18), opacity: 0 },
+      { yPercent: 0, rotation: 0, opacity: 1, duration: 0.4, ease: 'back.out(1.8)', stagger: 0.005 },
     )
     .fromTo(
       blocks,
-      { y: 28, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.55, ease: 'power3.out', stagger: 0.05 },
-      0.1,
+      { y: 18, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.38, ease: 'power3.out', stagger: 0.022 },
+      0.06,
     )
+}
+
+function jumpTo(slug: string) {
+  appState.activeProject = slug
+  const target = root.value?.querySelector<HTMLElement>(`#project-${slug}`)
+  target?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' })
 }
 
 function openPreview(project: Project, index: number, trigger: HTMLButtonElement) {
@@ -112,7 +118,22 @@ watch(
       </div>
 
       <div class="side-panel__col side-panel__col--right">
-        <h3 class="side-panel__title title" data-split>What I've made</h3>
+        <div class="side-panel__heading">
+          <h3 class="side-panel__title title" data-split>What I've made</h3>
+          <span class="side-panel__count label" data-reveal>{{ projects.length }}</span>
+        </div>
+        <nav class="side-panel__jump" aria-label="Jump to project" data-reveal>
+          <button
+            v-for="project in projects"
+            :key="project.slug"
+            type="button"
+            class="side-panel__jump-btn"
+            :class="{ 'is-active': appState.activeProject === project.slug }"
+            @click="jumpTo(project.slug)"
+          >
+            {{ project.title }}
+          </button>
+        </nav>
         <ul class="side-panel__list">
           <ProjectItem v-for="project in projects" :key="project.slug" :project="project" @preview="openPreview" />
         </ul>
@@ -195,16 +216,19 @@ watch(
   justify-content: flex-end;
   gap: 0.75rem;
   position: relative;
+  z-index: 2;
   min-height: 3.75rem;
-  padding: 0.5rem var(--inline-padding);
+  padding: 0.5rem var(--inline-padding) 0.75rem;
+  background: var(--c-bg);
+  transition: background-color var(--ease-theme);
 
   &::after {
     content: '';
     position: absolute;
-    inset: auto var(--inline-padding) -5px;
+    inset: auto var(--inline-padding) 0;
     height: 10px;
     background: var(--c-ink);
-    opacity: 0.25;
+    opacity: 0.28;
     -webkit-mask: var(--squiggle) repeat-x left center / 40px 10px;
     mask: var(--squiggle) repeat-x left center / 40px 10px;
   }
@@ -238,14 +262,14 @@ watch(
 
 .side-panel__scroll {
   display: grid;
-  grid-template-columns: min(30%, 19rem) minmax(0, 1fr);
+  grid-template-columns: min(32%, 20rem) minmax(0, 1fr);
   align-items: start;
   align-content: start;
-  gap: clamp(1.5rem, 3vw, 3.5rem);
-  padding: 1rem var(--inline-padding) 3rem;
+  gap: clamp(1.5rem, 3vw, 3.25rem);
+  padding: 1.5rem var(--inline-padding) 4rem;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scroll-padding-block: 1rem;
+  scroll-padding-block: 1.5rem;
 
   &:focus-visible {
     outline: 2px solid var(--c-muted);
@@ -287,19 +311,79 @@ watch(
     }
   }
 
+  @media (min-width: 901px) {
+    .side-panel__col--left {
+      position: sticky;
+      top: 0;
+      align-self: start;
+    }
+  }
+
   @media (max-width: 900px) {
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
-    padding-bottom: 2rem;
+    padding-bottom: 3rem;
   }
 }
 
+.side-panel__heading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
 .side-panel__title {
-  margin-bottom: clamp(1rem, 2vw, 1.5rem);
   rotate: -1.5deg;
   width: fit-content;
   // marker highlight swiped behind the heading
   background: linear-gradient(transparent 58%, color-mix(in srgb, var(--c-accent) 30%, transparent) 58% 92%, transparent 92%);
+}
+
+.side-panel__count {
+  display: inline-grid;
+  min-width: 1.9rem;
+  height: 1.9rem;
+  padding: 0 0.4rem;
+  place-items: center;
+  border: 2.5px solid var(--c-ink);
+  border-radius: 50% 45% 54% 46% / 46% 52% 44% 52%;
+  background: color-mix(in srgb, var(--c-accent) 16%, var(--c-bg));
+  box-shadow: 2px 2px 0 var(--c-ink);
+  font-size: 0.9rem;
+  rotate: 4deg;
+}
+
+.side-panel__jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.side-panel__jump-btn {
+  padding: 0.22rem 0.62rem;
+  border: 2px solid color-mix(in srgb, var(--c-ink) 55%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--c-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.3;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    translate 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  &:hover,
+  &:focus-visible,
+  &.is-active {
+    border-color: var(--c-ink);
+    background: color-mix(in srgb, var(--c-accent) 16%, var(--c-bg));
+    color: var(--c-ink);
+    translate: 0 -1px;
+  }
 }
 
 .side-panel__list {

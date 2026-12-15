@@ -6,6 +6,9 @@ import type { Project } from '@/data/projects'
 const props = defineProps<{ project: Project }>()
 /** "Node.js · OBS WebSocket · …" → one sticker each */
 const stack = props.project.role.split('·').map((part) => part.trim()).filter(Boolean)
+  const actions = props.project.links?.length
+  ? props.project.links
+  : [{ label: props.project.cta, href: props.project.link }]
 const emit = defineEmits<{
   preview: [project: Project, index: number, trigger: HTMLButtonElement]
 }>()
@@ -28,6 +31,7 @@ function leaveProject() {
 
 <template>
   <li
+    :id="`project-${project.slug}`"
     class="project"
     data-reveal
     @mouseenter="selectProject"
@@ -37,7 +41,16 @@ function leaveProject() {
   >
     <div class="project__head">
       <h4 class="project__title title" data-split>{{ project.title }}</h4>
-      <CtaLink class="project__cta" :href="project.link" :label="project.cta" />
+      <div class="project__actions">
+        <CtaLink
+          v-for="action in actions"
+          :key="action.href"
+          class="project__cta"
+          :href="action.href"
+          :label="action.label"
+          :icon="action.label === 'Code' ? 'github' : 'globe'"
+        />
+      </div>
     </div>
     <p class="project__meta">
       <span class="project__year label">{{ project.year }}</span>
@@ -53,6 +66,11 @@ function leaveProject() {
       <li v-for="point in project.highlights" :key="point">{{ point }}</li>
     </ul>
 
+    <div v-if="project.backend" class="project__backend" lang="th">
+      <span class="project__backend-label">เบื้องหลังระบบ</span>
+      <p>{{ project.backend }}</p>
+    </div>
+
     <div v-if="project.images.length" class="project__shots" :class="`is-${project.orientation}`">
       <button
         v-for="(src, i) in project.images"
@@ -64,8 +82,9 @@ function leaveProject() {
         @click="preview(i, $event)"
       >
         <span class="project__photo">
-          <img :src="src" :alt="`${project.title} screenshot ${i + 1}`" loading="lazy" decoding="async" />
+          <img :src="src" :alt="project.imageCaptions?.[i] ?? `${project.title} screenshot ${i + 1}`" loading="lazy" decoding="async" />
         </span>
+        <span v-if="project.imageCaptions?.[i]" class="project__caption" lang="th">{{ project.imageCaptions[i] }}</span>
         <span class="project__zoom" aria-hidden="true">+</span>
       </button>
     </div>
@@ -75,8 +94,8 @@ function leaveProject() {
 <style scoped lang="scss">
 .project {
   position: relative;
-  padding: 1.75rem 0 2rem;
-  transition: padding-left 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  padding: 1.75rem 0 2.15rem;
+  scroll-margin-top: 1.25rem;
 
   // hand-drawn wavy rule between projects
   &::after {
@@ -88,21 +107,21 @@ function leaveProject() {
     -webkit-mask: var(--squiggle) repeat-x left center / 40px 10px;
     mask: var(--squiggle) repeat-x left center / 40px 10px;
   }
-
-  @media (min-width: 901px) and (hover: hover) and (pointer: fine) {
-    &:hover,
-    &:focus-within {
-      padding-left: 1rem;
-    }
-  }
 }
 
 .project__head {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 0.4rem 1rem;
+  gap: 0.5rem 1rem;
+}
+
+.project__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .project__title {
@@ -166,18 +185,20 @@ function leaveProject() {
 }
 
 .project__summary {
+  max-width: 62ch;
   margin-top: 1rem;
-  font-size: 0.98rem;
-  line-height: 1.7;
+  font-size: 0.96rem;
+  line-height: 1.72;
 }
 
 .project__highlights {
   display: grid;
-  gap: 0.35rem;
+  max-width: 62ch;
+  gap: 0.38rem;
   margin-top: 0.7rem;
   padding: 0;
   font-size: 0.9rem;
-  line-height: 1.55;
+  line-height: 1.58;
   color: var(--c-muted);
   list-style: none;
 
@@ -199,6 +220,29 @@ function leaveProject() {
   }
 }
 
+.project__backend {
+  max-width: 62ch;
+  margin-top: 0.95rem;
+  padding: 0.7rem 0.9rem;
+  border: 2px dashed color-mix(in srgb, var(--c-ink) 40%, transparent);
+  border-radius: 10px 6px 12px 6px / 6px 11px 6px 10px;
+  background: color-mix(in srgb, var(--c-ink) 4%, var(--c-bg));
+  font-size: 0.84rem;
+  line-height: 1.62;
+  color: var(--c-muted);
+
+  p {
+    margin-top: 0.25rem;
+  }
+}
+
+.project__backend-label {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--c-accent) 76%, var(--c-ink));
+}
+
 .project__shots {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -216,13 +260,14 @@ function leaveProject() {
 .project__shot {
   position: relative;
   display: block;
-  padding: 0.5rem 0.5rem 1.4rem;
+  padding: 0.5rem 0.5rem 2rem;
   border: 3px solid var(--c-ink);
   border-radius: 6px 4px 7px 3px;
   background: var(--c-bg);
   box-shadow: 4px 5px 0 var(--c-ink);
   cursor: zoom-in;
-  rotate: -1.8deg;
+  text-align: left;
+  rotate: -1.6deg;
   transition:
     translate 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
     rotate 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
@@ -276,10 +321,10 @@ function leaveProject() {
     transition: filter 0.35s ease;
   }
 
-  // with a mouse: shots sit printed in the page's ink + yellow, and come to life in full color on hover
+  // subtle warm paper wash at rest so dark UIs stay sharp and legible, lifting to full color on hover
   @media (hover: hover) and (pointer: fine) {
     img {
-      filter: grayscale(1) contrast(1.1);
+      filter: saturate(0.84) contrast(1.03);
     }
 
     &::after {
@@ -287,8 +332,9 @@ function leaveProject() {
       position: absolute;
       inset: 0;
       background: var(--c-tint);
+      opacity: 0.16;
       mix-blend-mode: multiply;
-      transition: opacity 0.35s ease;
+      transition: opacity 0.3s ease;
     }
 
     .project__shot:hover &,
@@ -302,6 +348,20 @@ function leaveProject() {
       }
     }
   }
+}
+
+.project__caption {
+  position: absolute;
+  left: 0.6rem;
+  right: 2.3rem;
+  bottom: 0.42rem;
+  overflow: hidden;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--c-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .project__zoom {
