@@ -37,6 +37,8 @@ export class PullCord implements Grabbable {
   private readonly shared: SharedSpriteUniforms
   private readonly parts: SpritePart<PropFrame>[]
   private readonly hand: SpritePart<PropFrame>
+  /** joins the hand's sleeve to the left screen edge when the knob sits far from it */
+  private readonly sleeve: SpritePart<PropFrame>
   private readonly knob: SpritePart<PropFrame>
   private readonly cord: SpritePart<PropFrame>
   private readonly label: SpritePart<PropFrame>
@@ -69,8 +71,9 @@ export class PullCord implements Grabbable {
     this.cord = part('cord', 55, 0.004)
     this.knob = part('knob', 56)
     this.label = part('pullLabel', 54, 0.006)
+    this.sleeve = part('sleeve', 56.5, 0.004)
     this.hand = part('hand', 57, 0.008)
-    this.parts = [this.cord, this.knob, this.label, this.hand]
+    this.parts = [this.cord, this.knob, this.label, this.sleeve, this.hand]
 
     this.resize()
     this.pos.set(this.rest.x, this.exp.sizes.height / 2 + 200) // starts pulled up, out of view
@@ -191,7 +194,21 @@ export class PullCord implements Grabbable {
     const handY = this.rest.y - knobSize * 0.05
     this.hand.mesh.position.set(handX, handY, 0)
     this.hand.mesh.scale.setScalar(handSize)
-    this.hand.mesh.rotation.z = THREE.MathUtils.clamp(Math.atan2(this.pos.y - handY, this.pos.x - handX), -0.5, 0.5)
+    const tilt = THREE.MathUtils.clamp(Math.atan2(this.pos.y - handY, this.pos.x - handX), -0.5, 0.5)
+    this.hand.mesh.rotation.z = tilt
+
+    // arm: from just inside the sleeve's cut end (the sprite cell's left edge) straight back past
+    // the screen edge, along the hand's tilt, so the arm never floats on a wide screen
+    const cos = Math.cos(tilt)
+    const sin = Math.sin(tilt)
+    const startX = handX + (-0.42 * cos) * handSize
+    const startY = handY + (-0.42 * sin) * handSize
+    const edge = -this.exp.sizes.width / 2 - handSize * 0.3
+    const armLength = Math.max(0, (startX - edge) / cos)
+    this.sleeve.mesh.visible = armLength > 1
+    this.sleeve.mesh.position.set(startX - (cos * armLength) / 2, startY - (sin * armLength) / 2, 0)
+    this.sleeve.mesh.rotation.z = tilt
+    this.sleeve.mesh.scale.set(armLength, handSize, 1)
   }
 
   dispose() {

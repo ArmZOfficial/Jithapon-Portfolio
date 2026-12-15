@@ -11,13 +11,16 @@ import { markerFontReady } from '@/utils/fonts'
  *
  *   row 1:  hand (points RIGHT) | knob (pull handle, ring at the top) | cord (vertical line) | pullLabel
  *   row 2:  cup                 | pencil                              | star                 | dragLabel
- *   row 3:  reachPalm           | reachFinger                         | workLabel            | (free)
+ *   row 3:  reachPalm           | reachFinger                         | workLabel            | sleeve
  *
  *   reachPalm   = the "hand" frame mirrored to point LEFT, without its index finger (front edge open
  *                 at y 86–128), sleeve running off the right edge of the cell.
  *   reachFinger = index finger, tip at the left, root open at the right edge of the cell, band
  *                 y 86–128. It sits under the palm and is stretched sideways when you pull it, so
  *                 keep it a simple horizontal shape (see REACH_FINGER for where it lines up).
+ *
+ *   sleeve      = a plain strip of the hand's black sleeve, band y 70–199 across the whole cell;
+ *                 stretched sideways to join the "hand" frame to the screen edge on wide screens.
  *
  * Save your own as public/sprites/props.webp and it replaces this placeholder.
  */
@@ -33,6 +36,7 @@ export const PROP_FRAMES = [
   'reachPalm',
   'reachFinger',
   'workLabel',
+  'sleeve',
 ] as const
 export type PropFrame = (typeof PROP_FRAMES)[number]
 
@@ -286,6 +290,13 @@ function drawWorkLabel(ctx: Ctx, rand: Rand) {
   sketchLine(ctx, rand, [[86, 174], [54, 198], [88, 224]], 10)
 }
 
+/** The hand's sleeve as a strip (same height as where it leaves the "hand" cell), open at both ends. */
+export const SLEEVE_BAND = { top: 70, bottom: 199 }
+function drawSleeve(ctx: Ctx) {
+  ctx.fillStyle = INK
+  ctx.fillRect(0, SLEEVE_BAND.top, CELL, SLEEVE_BAND.bottom - SLEEVE_BAND.top)
+}
+
 const DRAWERS: Record<PropFrame, (ctx: Ctx, rand: Rand) => void> = {
   hand: drawHand,
   knob: drawKnob,
@@ -298,6 +309,7 @@ const DRAWERS: Record<PropFrame, (ctx: Ctx, rand: Rand) => void> = {
   reachPalm: drawReachPalm,
   reachFinger: drawReachFinger,
   workLabel: drawWorkLabel,
+  sleeve: drawSleeve,
 }
 
 export function drawPropsAtlas(): HTMLCanvasElement {
