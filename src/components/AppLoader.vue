@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { gsap } from 'gsap'
 import { appState, prefersReducedMotion } from '@/stores/app'
 import { markerFontReady } from '@/utils/fonts'
@@ -15,21 +15,32 @@ const note = NOTES[Math.floor(Math.random() * NOTES.length)]
 const counter = { v: 0 }
 const sync = () => (percent.value = Math.round(counter.v))
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+let alive = true
+let creep: gsap.core.Tween | null = null
+let timeline: gsap.core.Timeline | null = null
+
+onBeforeUnmount(() => {
+  alive = false
+  creep?.kill()
+  timeline?.kill()
+})
 
 onMounted(async () => {
   if (prefersReducedMotion) {
     await markerFontReady
+    if (!alive) return
     appState.phase = 'ready'
     done.value = true
     return
   }
 
   // fake-but-honest progress: creep toward 85% until the real work (font) is done
-  const creep = gsap.to(counter, { v: 85, duration: 1.2, ease: 'power2.out', onUpdate: sync })
+  creep = gsap.to(counter, { v: 85, duration: 1.2, ease: 'power2.out', onUpdate: sync })
   await Promise.all([markerFontReady, wait(MIN_TIME)])
   creep.kill()
+  if (!alive || !root.value) return
 
-  gsap
+  timeline = gsap
     .timeline()
     .to(counter, { v: 100, duration: 0.35, ease: 'power1.inOut', onUpdate: sync })
     .to(root.value, { yPercent: -110, duration: 0.85, ease: 'power3.inOut' }, '+=0.15')

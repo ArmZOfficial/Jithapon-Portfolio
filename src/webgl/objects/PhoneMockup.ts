@@ -251,7 +251,7 @@ export class PhoneMockup {
     const heightPerWidth = this.landscape ? LANDSCAPE_HEIGHT_SCALE : 2 * this.body.scale.y
     const portraitWidth = Math.min(0.76, 0.57 / Math.sqrt(this.body.scale.y))
     const preferredWidth = this.landscape
-      ? Math.min(strip.width * 0.48, sizes.height * 0.25)
+      ? Math.min(strip.width * 0.4, sizes.height * 0.25)
       : Math.min(strip.width * portraitWidth, sizes.height * 0.3)
     const width = Math.min(preferredWidth, (bottom - top) / heightPerWidth)
     const height = width * heightPerWidth

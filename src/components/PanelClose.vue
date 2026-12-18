@@ -8,6 +8,7 @@ import { appState } from '@/stores/app'
     type="button"
     class="sign"
     :class="{ 'is-open': appState.panelOpen }"
+    :inert="!appState.panelOpen"
     :tabindex="appState.panelOpen ? 0 : -1"
     aria-label="Close the panel"
     aria-controls="side-panel"
@@ -57,11 +58,13 @@ import { appState } from '@/stores/app'
   translate: 60px 0;
   rotate: 25deg;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   transition:
     translate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
     rotate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
-    opacity 0.2s ease;
+    opacity 0.2s ease,
+    visibility 0s linear 0.25s;
 
   &:not(.is-open) {
     transition-duration: 0.25s;
@@ -71,8 +74,13 @@ import { appState } from '@/stores/app'
     translate: 0 0;
     rotate: -4deg;
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
-    transition-delay: 0.45s;
+    transition:
+      translate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.45s,
+      rotate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.45s,
+      opacity 0.2s ease 0.45s,
+      visibility 0s linear 0.45s;
   }
 
   // wave it away from the card (tilting left), never into it

@@ -1,20 +1,79 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import AboutBlock from './AboutBlock.vue'
 import ProjectItem from './ProjectItem.vue'
 import ProjectLightbox from './ProjectLightbox.vue'
 import ThemeSwitch from './ThemeSwitch.vue'
-import { appState, prefersReducedMotion } from '@/stores/app'
+import { appState, prefersReducedMotion, type ProjectFilter } from '@/stores/app'
 import { projects, type Project } from '@/data/projects'
 import { gsap, splitChars, type SplitText } from '@/utils/gsap'
 import { markerFontReady } from '@/utils/fonts'
 
 const root = ref<HTMLElement | null>(null)
 const scroll = useTemplateRef<HTMLDivElement>('scroll')
+const workSection = useTemplateRef<HTMLDivElement>('workSection')
 const lightbox = useTemplateRef('lightbox')
 let splits: SplitText[] = []
 let timeline: gsap.core.Timeline | null = null
 let alive = true
+
+const internshipProjects = projects.filter((p) => p.category === 'internship')
+const personalProjects = projects.filter((p) => p.category !== 'internship')
+
+const filterOptions: { value: ProjectFilter; label: string; count: number; accent: 'all' | 'internship' | 'personal' }[] = [
+  { value: 'all', label: 'ทั้งหมด', count: projects.length, accent: 'all' },
+  { value: 'internship', label: 'ฝึกงาน · ICN', count: internshipProjects.length, accent: 'internship' },
+  { value: 'personal', label: 'งานส่วนตัว & รับทำเว็บ', count: personalProjects.length, accent: 'personal' },
+]
+
+const visibleProjects = computed(() => {
+  if (appState.projectFilter === 'internship') return internshipProjects
+  if (appState.projectFilter === 'personal') return personalProjects
+  return projects
+})
+
+const projectGroups = computed(() => {
+  const groups: {
+    id: 'internship' | 'personal'
+    kicker: string
+    title: string
+    subtitle: string
+    items: Project[]
+  }[] = []
+  if (appState.projectFilter === 'all' || appState.projectFilter === 'internship') {
+    groups.push({
+      id: 'internship',
+      kicker: 'Internship · ICN',
+      title: 'งานฝึกงานที่ IconnexWorld (บริษัท ICN)',
+      subtitle: 'ระบบโปรดักชันจริงที่พัฒนาและส่งมอบให้ทีมใช้งานระหว่างฝึกงาน',
+      items: internshipProjects,
+    })
+  }
+  if (appState.projectFilter === 'all' || appState.projectFilter === 'personal') {
+    groups.push({
+      id: 'personal',
+      kicker: 'Personal & Client',
+      title: 'งานส่วนตัวของอาร์ม & งานรับทำเว็บ',
+      subtitle: 'โปรเจกต์ที่สร้างเอง (รวมถึง CANDYCORE) และเว็บไซต์ที่พัฒนาให้ทีม UTWO',
+      items: personalProjects,
+    })
+  }
+  return groups
+})
+
+const projectNumber = (slug: string) => projects.findIndex((p) => p.slug === slug) + 1
+
+async function setFilter(filter: ProjectFilter, scrollToWork = false) {
+  appState.projectFilter = filter
+  const first = visibleProjects.value[0]
+  if (first && !visibleProjects.value.some((p) => p.slug === appState.activeProject)) {
+    appState.activeProject = first.slug
+  }
+  if (scrollToWork) {
+    await nextTick()
+    workSection.value?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' })
+  }
+}
 
 onMounted(async () => {
   await markerFontReady
@@ -114,17 +173,33 @@ watch(
 
     <div ref="scroll" class="side-panel__scroll" role="group" aria-label="Portfolio content" tabindex="0">
       <div class="side-panel__col side-panel__col--left">
-        <AboutBlock />
+        <AboutBlock @select-track="(filter) => setFilter(filter, true)" />
       </div>
 
-      <div class="side-panel__col side-panel__col--right">
+      <div ref="workSection" class="side-panel__col side-panel__col--right">
         <div class="side-panel__heading">
           <h3 class="side-panel__title title" data-split>What I've made</h3>
-          <span class="side-panel__count label" data-reveal>{{ projects.length }}</span>
+          <span class="side-panel__count label" data-reveal>{{ visibleProjects.length }}</span>
         </div>
+
+        <div class="side-panel__filters" role="group" aria-label="Filter projects by source" lang="th" data-reveal>
+          <button
+            v-for="option in filterOptions"
+            :key="option.value"
+            type="button"
+            class="side-panel__filter-btn"
+            :class="[`is-${option.accent}`, { 'is-active': appState.projectFilter === option.value }]"
+            :aria-pressed="appState.projectFilter === option.value"
+            @click="setFilter(option.value)"
+          >
+            <span>{{ option.label }}</span>
+            <span class="side-panel__filter-count">{{ option.count }}</span>
+          </button>
+        </div>
+
         <nav class="side-panel__jump" aria-label="Jump to project" data-reveal>
           <button
-            v-for="project in projects"
+            v-for="project in visibleProjects"
             :key="project.slug"
             type="button"
             class="side-panel__jump-btn"
@@ -134,9 +209,25 @@ watch(
             {{ project.title }}
           </button>
         </nav>
-        <ul class="side-panel__list">
-          <ProjectItem v-for="project in projects" :key="project.slug" :project="project" @preview="openPreview" />
-        </ul>
+
+        <div class="side-panel__groups">
+          <section v-for="group in projectGroups" :key="group.id" class="side-panel__group" :class="`is-${group.id}`">
+            <header class="side-panel__group-head" lang="th">
+              <span class="side-panel__group-kicker label">{{ group.kicker }}</span>
+              <h4 class="side-panel__group-title">{{ group.title }}</h4>
+              <p class="side-panel__group-sub">{{ group.subtitle }}</p>
+            </header>
+            <ul class="side-panel__list">
+              <ProjectItem
+                v-for="project in group.items"
+                :key="project.slug"
+                :project="project"
+                :index="projectNumber(project.slug)"
+                @preview="openPreview"
+              />
+            </ul>
+          </section>
+        </div>
       </div>
     </div>
 
@@ -155,9 +246,9 @@ watch(
   --slide-duration: 0.7s;
 
   position: fixed;
-  top: var(--gap);
-  right: var(--gap);
-  bottom: var(--gap);
+  top: max(var(--gap), env(safe-area-inset-top));
+  right: max(var(--gap), env(safe-area-inset-right));
+  bottom: max(var(--gap), env(safe-area-inset-bottom));
   z-index: 2;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -205,8 +296,20 @@ watch(
     --gap: 0.5rem;
     --inline-padding: 1.5rem;
 
-    width: calc(100vw - 2 * var(--gap));
+    left: max(var(--gap), env(safe-area-inset-left));
+    width: auto;
     box-shadow: none;
+    rotate: 2deg;
+    transition:
+      translate 0.42s cubic-bezier(0.4, 0, 0.7, 0.2),
+      rotate 0.42s cubic-bezier(0.4, 0, 0.7, 0.2),
+      visibility 0s linear 0.42s,
+      background-color var(--ease-theme),
+      color var(--ease-theme);
+  }
+
+  @media (max-width: 480px) {
+    --inline-padding: 1.1rem;
   }
 }
 
@@ -262,11 +365,11 @@ watch(
 
 .side-panel__scroll {
   display: grid;
-  grid-template-columns: min(32%, 20rem) minmax(0, 1fr);
+  grid-template-columns: min(35%, 22.5rem) minmax(0, 1fr);
   align-items: start;
   align-content: start;
-  gap: clamp(1.5rem, 3vw, 3.25rem);
-  padding: 1.5rem var(--inline-padding) 4rem;
+  gap: clamp(1.5rem, 2.8vw, 3rem);
+  padding: 1.25rem var(--inline-padding) 4rem;
   overflow-y: auto;
   overscroll-behavior: contain;
   scroll-padding-block: 1.5rem;
@@ -311,7 +414,7 @@ watch(
     }
   }
 
-  @media (min-width: 901px) {
+  @media (min-width: 1121px) and (min-height: 1040px) {
     .side-panel__col--left {
       position: sticky;
       top: 0;
@@ -319,7 +422,7 @@ watch(
     }
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 1120px) {
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
     padding-bottom: 3rem;
@@ -354,20 +457,97 @@ watch(
   rotate: 4deg;
 }
 
+.side-panel__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.7rem;
+}
+
+.side-panel__filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.8rem;
+  border: 2.5px solid var(--c-ink);
+  border-radius: 12px 7px 14px 6px / 7px 13px 6px 11px;
+  background: var(--c-bg);
+  box-shadow: 2px 2px 0 var(--c-ink);
+  color: var(--c-ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.25;
+  transition:
+    translate 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    translate: 0 -2px;
+    box-shadow: 3px 4px 0 var(--c-ink);
+  }
+
+  &.is-active {
+    translate: 0 -1px;
+    box-shadow: 3px 3px 0 var(--c-ink);
+
+    &.is-all {
+      background: var(--c-ink);
+      color: var(--c-bg);
+    }
+
+    &.is-internship {
+      border-color: var(--c-intern-border);
+      background: var(--c-intern-bg);
+      color: var(--c-intern-ink);
+    }
+
+    &.is-personal {
+      background: color-mix(in srgb, var(--c-accent) 22%, var(--c-bg));
+      color: var(--c-ink);
+    }
+  }
+
+  @media (max-width: 900px), (pointer: coarse) {
+    min-height: 2.75rem;
+    padding: 0.45rem 0.85rem;
+  }
+}
+
+.side-panel__filter-count {
+  display: inline-grid;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.28rem;
+  place-items: center;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .side-panel__jump {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 1.15rem;
 }
 
 .side-panel__jump-btn {
-  padding: 0.22rem 0.62rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0.3rem 0.72rem;
   border: 2px solid color-mix(in srgb, var(--c-ink) 55%, transparent);
   border-radius: 999px;
   background: transparent;
   color: var(--c-muted);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
   line-height: 1.3;
   transition:
@@ -383,6 +563,59 @@ watch(
     background: color-mix(in srgb, var(--c-accent) 16%, var(--c-bg));
     color: var(--c-ink);
     translate: 0 -1px;
+  }
+
+  @media (max-width: 900px), (pointer: coarse) {
+    min-height: 2.75rem;
+    padding: 0.45rem 0.85rem;
+  }
+}
+
+.side-panel__groups {
+  display: grid;
+  gap: 2.25rem;
+}
+
+.side-panel__group {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.side-panel__group-head {
+  position: relative;
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.8rem 1rem;
+  border: 2.5px solid var(--c-ink);
+  border-radius: 14px 8px 16px 7px / 8px 15px 7px 13px;
+  box-shadow: 4px 4px 0 var(--c-ink);
+  background: color-mix(in srgb, var(--c-accent) 10%, var(--c-bg));
+
+  .side-panel__group.is-internship & {
+    border-color: var(--c-intern-border);
+    background: var(--c-intern-bg);
+    color: var(--c-intern-ink);
+  }
+}
+
+.side-panel__group-kicker {
+  font-size: 0.74rem;
+  opacity: 0.8;
+}
+
+.side-panel__group-title {
+  font-size: clamp(1rem, 1.5vw, 1.18rem);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.side-panel__group-sub {
+  font-size: 0.82rem;
+  line-height: 1.48;
+  color: var(--c-muted);
+
+  .side-panel__group.is-internship & {
+    color: color-mix(in srgb, var(--c-intern-ink) 84%, transparent);
   }
 }
 

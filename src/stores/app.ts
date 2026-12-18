@@ -2,6 +2,7 @@ import { reactive } from 'vue'
 
 export type Mood = 'idle' | 'happy' | 'surprised' | 'sleepy' | 'grumpy'
 export type Theme = 'light' | 'dark'
+export type ProjectFilter = 'all' | 'internship' | 'personal'
 /** loading → (loader leaves) intro → (mascot has popped in) ready */
 export type Phase = 'loading' | 'intro' | 'ready'
 
@@ -13,6 +14,7 @@ export const appState = reactive({
   phase: 'loading' as Phase,
   hoveredProject: null as string | null,
   activeProject: null as string | null,
+  projectFilter: 'all' as ProjectFilter,
   phonePreview: null as { slug: string; left: number; top: number; width: number; height: number } | null,
   panelOpen: false,
   theme: 'light' as Theme,

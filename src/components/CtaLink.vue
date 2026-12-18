@@ -3,7 +3,7 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { bounceChars, splitChars, type SplitText } from '@/utils/gsap'
 import { markerFontReady } from '@/utils/fonts'
 
-withDefaults(defineProps<{ href: string; label: string; external?: boolean; icon?: 'arrow' | 'globe' | 'github' }>(), {
+withDefaults(defineProps<{ href: string; label: string; external?: boolean; icon?: 'arrow' | 'globe' | 'github' | 'play' }>(), {
   external: true,
   icon: 'arrow',
 })
@@ -44,6 +44,9 @@ const bounce = () => split && bounceChars(split.chars)
       <circle cx="12" cy="12" r="9" />
       <path d="M3.5 9.5 H20.5 M3.5 14.5 H20.5 M12 3 C9.5 6.5 9.5 17.5 12 21 M12 3 C14.5 6.5 14.5 17.5 12 21" />
     </svg>
+    <svg v-else-if="icon === 'play'" class="cta__badge cta__badge--stroke" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M7 5.5 L19 12 L7 18.5 Z" />
+    </svg>
     <svg v-else class="cta__icon" viewBox="0 0 20 14" aria-hidden="true">
       <path d="M2 7.5 Q9 6.5 17 7 M12 2.5 L17.5 7 L11.5 11.5" />
     </svg>
@@ -56,7 +59,8 @@ const bounce = () => split && bounceChars(split.chars)
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.25rem 0.65rem;
+  min-height: 2.4rem;
+  padding: 0.3rem 0.72rem;
   border: 2px solid var(--c-ink);
   border-radius: 10px 6px 12px 5px / 6px 11px 5px 10px;
   background: var(--c-bg);
@@ -66,6 +70,11 @@ const bounce = () => split && bounceChars(split.chars)
     translate 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
     box-shadow 0.2s ease,
     background-color 0.2s ease;
+
+  @media (max-width: 900px), (pointer: coarse) {
+    min-height: 2.75rem;
+    padding: 0.4rem 0.85rem;
+  }
 
   &:hover,
   &:focus-visible {

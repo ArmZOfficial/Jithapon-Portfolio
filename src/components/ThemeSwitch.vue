@@ -36,6 +36,7 @@ function toggle(e: MouseEvent) {
   display: inline-flex;
   align-items: center;
   gap: 0.65rem;
+  min-height: 2.75rem;
   border: 0;
   background: none;
   padding: 0.25rem;

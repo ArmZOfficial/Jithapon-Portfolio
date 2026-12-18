@@ -1,6 +1,21 @@
 <script setup lang="ts">
 import CopyEmail from './CopyEmail.vue'
+import TechIcon from './TechIcon.vue'
 import { profile } from '@/data/profile'
+import { projects } from '@/data/projects'
+import { appState, type ProjectFilter } from '@/stores/app'
+
+const emit = defineEmits<{ selectTrack: [filter: ProjectFilter] }>()
+
+const countByFilter = {
+  internship: projects.filter((p) => p.category === 'internship').length,
+  personal: projects.filter((p) => p.category !== 'internship').length,
+}
+
+function chooseTrack(filter: Exclude<ProjectFilter, 'all'>) {
+  const next: ProjectFilter = appState.projectFilter === filter ? 'all' : filter
+  emit('selectTrack', next)
+}
 </script>
 
 <template>
@@ -9,7 +24,7 @@ import { profile } from '@/data/profile'
       <p class="about__hello label" data-reveal>{{ profile.greeting }}</p>
       <h3 class="about__name title" data-split>{{ profile.fullName }}</h3>
       <p class="about__role" data-reveal>
-        {{ profile.title }}<template v-if="profile.city"> · {{ profile.city }}</template>
+        {{ profile.title }}<template v-if="profile.nickname"> · {{ profile.nickname }}</template>
       </p>
     </header>
 
@@ -17,11 +32,41 @@ import { profile } from '@/data/profile'
       <p v-for="(line, i) in profile.bio" :key="i" data-reveal>{{ line }}</p>
     </div>
 
-    <div v-if="profile.stack.length" class="about__stack-wrap" data-reveal>
+    <div v-if="profile.tracks.length" class="about__tracks-wrap" data-reveal>
+      <p class="about__label label">In this portfolio</p>
+      <div class="about__tracks" lang="th">
+        <button
+          v-for="track in profile.tracks"
+          :key="track.filter"
+          type="button"
+          class="about__track"
+          :class="[`is-${track.filter}`, { 'is-active': appState.projectFilter === track.filter }]"
+          :aria-pressed="appState.projectFilter === track.filter"
+          @click="chooseTrack(track.filter)"
+        >
+          <span class="about__track-top">
+            <span class="about__track-badge">{{ track.badge }}</span>
+            <span class="about__track-count">{{ countByFilter[track.filter] }} งาน</span>
+          </span>
+          <strong class="about__track-title">{{ track.title }}</strong>
+          <span class="about__track-detail">{{ track.detail }}</span>
+        </button>
+      </div>
+    </div>
+
+    <div v-if="profile.stackGroups.length" class="about__stack-wrap" data-reveal>
       <p class="about__label label">Stack</p>
-      <ul class="about__stack" aria-label="Tech stack">
-        <li v-for="tech in profile.stack" :key="tech" class="about__chip">{{ tech }}</li>
-      </ul>
+      <div class="about__stack-groups">
+        <div v-for="group in profile.stackGroups" :key="group.label" class="about__stack-group">
+          <p class="about__stack-cat">{{ group.label }}</p>
+          <ul class="about__stack" :aria-label="group.label">
+            <li v-for="tech in group.items" :key="tech" class="about__chip">
+              <TechIcon :name="tech" class="about__chip-icon" />
+              <span>{{ tech }}</span>
+            </li>
+          </ul>
+        </div>
+      </div>
     </div>
 
     <div v-if="profile.links.length || profile.email" class="about__links-wrap" data-reveal>
@@ -60,13 +105,13 @@ import { profile } from '@/data/profile'
 <style scoped lang="scss">
 .about {
   display: grid;
-  gap: 1.15rem;
+  gap: 0.85rem;
 }
 
 .about__head {
   display: grid;
   justify-items: start;
-  gap: 0.3rem;
+  gap: 0.2rem;
 }
 
 .about__hello {
@@ -97,56 +142,186 @@ import { profile } from '@/data/profile'
 .about__bio {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-  font-size: 0.92rem;
-  line-height: 1.68;
+  gap: 0.42rem;
+  font-size: 0.86rem;
+  line-height: 1.56;
   color: var(--c-muted);
   text-wrap: pretty;
 
   // lead line: darker and a touch bigger, so the eye has somewhere to start
   p:first-child {
-    font-size: 1rem;
+    font-size: 0.94rem;
     font-weight: 600;
-    line-height: 1.55;
+    line-height: 1.48;
     color: var(--c-ink);
   }
 }
 
 .about__label {
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   color: var(--c-muted);
 }
 
 .about__stack-wrap,
+.about__tracks-wrap,
 .about__links-wrap {
   display: grid;
+  gap: 0.35rem;
+}
+
+.about__tracks {
+  display: grid;
   gap: 0.45rem;
+}
+
+.about__track {
+  display: grid;
+  gap: 0.14rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.48rem 0.65rem;
+  border: 2px solid var(--c-ink);
+  border-radius: 12px 7px 14px 6px / 7px 13px 6px 11px;
+  background: var(--c-bg);
+  box-shadow: 3px 3px 0 var(--c-ink);
+  color: var(--c-ink);
+  text-align: left;
+  transition:
+    translate 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+
+  &.is-internship {
+    background: color-mix(in srgb, var(--c-intern-bg) 42%, var(--c-bg));
+  }
+
+  &.is-personal {
+    background: color-mix(in srgb, var(--c-accent) 9%, var(--c-bg));
+  }
+
+  &:hover,
+  &:focus-visible {
+    translate: 0 -2px;
+    box-shadow: 4px 5px 0 var(--c-ink);
+  }
+
+  &.is-active {
+    translate: 0 -1px;
+    box-shadow: 4px 4px 0 var(--c-ink);
+
+    &.is-internship {
+      background: var(--c-intern-bg);
+      border-color: var(--c-intern-border);
+      color: var(--c-intern-ink);
+    }
+
+    &.is-personal {
+      background: color-mix(in srgb, var(--c-accent) 20%, var(--c-bg));
+    }
+  }
+}
+
+.about__track-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.about__track-badge {
+  display: inline-block;
+  padding: 0.06rem 0.45rem;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.about__track-count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--c-muted);
+
+  .about__track.is-active.is-internship & {
+    color: var(--c-intern-ink);
+  }
+}
+
+.about__track-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.about__track-detail {
+  font-size: 0.74rem;
+  line-height: 1.38;
+  color: var(--c-muted);
+
+  .about__track.is-active.is-internship & {
+    color: color-mix(in srgb, var(--c-intern-ink) 86%, transparent);
+  }
+}
+
+.about__stack-groups {
+  display: grid;
+  gap: 0.48rem;
+  padding: 0.55rem 0.65rem;
+  border: 2px solid color-mix(in srgb, var(--c-ink) 22%, transparent);
+  border-radius: 12px 7px 14px 6px / 7px 13px 6px 11px;
+  background: color-mix(in srgb, var(--c-ink) 3%, var(--c-bg));
+}
+
+.about__stack-group {
+  display: grid;
+  gap: 0.24rem;
+}
+
+.about__stack-cat {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--c-muted);
 }
 
 .about__stack {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: 0.3rem;
 }
 
 .about__chip {
-  padding: 0.13rem 0.48rem;
-  border: 2px solid var(--c-ink);
-  border-radius: 9px 6px 11px 5px / 6px 10px 5px 9px;
-  background: color-mix(in srgb, var(--c-accent) 10%, var(--c-bg));
-  box-shadow: 2px 2px 0 var(--c-ink);
-  font-size: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.16rem 0.46rem;
+  border: 1.8px solid var(--c-ink);
+  border-radius: 8px 5px 9px 5px / 5px 8px 5px 8px;
+  background: var(--c-bg);
+  box-shadow: 1.5px 1.5px 0 var(--c-ink);
+  color: var(--c-ink);
+  font-size: 0.72rem;
   font-weight: 600;
-  line-height: 1.3;
-  rotate: -1deg;
+  line-height: 1.25;
+  transition:
+    translate 0.18s ease,
+    background-color 0.18s ease,
+    box-shadow 0.18s ease;
 
-  &:nth-child(2n) {
-    rotate: 1.2deg;
+  &:hover {
+    translate: 0 -1px;
+    background: color-mix(in srgb, var(--c-accent) 14%, var(--c-bg));
+    box-shadow: 2px 2.5px 0 var(--c-ink);
   }
+}
 
-  &:nth-child(3n) {
-    rotate: -0.4deg;
-  }
+.about__chip-icon {
+  width: 0.82rem;
+  height: 0.82rem;
+  color: color-mix(in srgb, var(--c-accent) 35%, var(--c-ink));
 }
 
 .about__links {
@@ -160,8 +335,13 @@ import { profile } from '@/data/profile'
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  min-height: 2.5rem;
-  padding: 0.35rem 0.75rem;
+  min-height: 2.35rem;
+  padding: 0.3rem 0.7rem;
+
+  @media (max-width: 900px), (pointer: coarse) {
+    min-height: 2.75rem;
+    padding: 0.4rem 0.85rem;
+  }
   border: 2.5px solid var(--c-ink);
   border-radius: 12px 7px 14px 6px / 7px 13px 6px 11px;
   background: var(--c-bg);

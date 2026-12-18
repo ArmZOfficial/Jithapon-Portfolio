@@ -19,6 +19,9 @@ watchEffect(() => {
   root.setProperty('--c-card', p.card)
   root.setProperty('--c-card-ink', p.cardInk)
   root.setProperty('--c-card-muted', p.cardMuted)
+  root.setProperty('--c-intern-bg', p.internBg)
+  root.setProperty('--c-intern-border', p.internBorder)
+  root.setProperty('--c-intern-ink', p.internInk)
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', p.bg)
 })
 

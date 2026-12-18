@@ -14,9 +14,12 @@ export interface Palette {
   cardMuted: string
   /** screenshots in the panel are printed in this ink until hovered (multiplied over grayscale) */
   tint: string
+  /** warm marker stamp for IconnexWorld (ICN) internship work */
+  internBg: string
+  internBorder: string
+  internInk: string
 }
 
-// TODO: เปลี่ยนเป็นสีของคุณ — ใช้ทั้ง CSS และ shader จากที่เดียว
 export const palettes: Record<Theme, Palette> = {
   light: {
     bg: '#FFD23F',
@@ -29,6 +32,9 @@ export const palettes: Record<Theme, Palette> = {
     cardInk: '#151515',
     cardMuted: '#6B6046',
     tint: '#FFD23F',
+    internBg: '#FFE88A',
+    internBorder: '#151515',
+    internInk: '#151515',
   },
   dark: {
     bg: '#151515',
@@ -41,5 +47,8 @@ export const palettes: Record<Theme, Palette> = {
     cardInk: '#F4F1EA',
     cardMuted: '#A8A398',
     tint: '#B794FF',
+    internBg: '#3A2F11',
+    internBorder: '#FFD23F',
+    internInk: '#FFE484',
   },
 }

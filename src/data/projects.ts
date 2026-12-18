@@ -1,14 +1,27 @@
 export type ProjectCta = 'Visit' | 'Case' | 'Watch' | 'Code'
 export type Orientation = 'portrait' | 'landscape'
+export type ProjectCategory = 'internship' | 'personal' | 'team'
 
 export interface ProjectAction {
   label: ProjectCta
   href: string
 }
 
+export interface ProjectReplay {
+  label: string
+  href: string
+}
+
 export interface Project {
   slug: string
   title: string
+  category: ProjectCategory
+  /** clear provenance badge: e.g. internship at IconnexWorld (ICN) vs personal build */
+  originLabel: string
+  /** Arm's specific role on this project */
+  myRole: string
+  /** optional date range or venue (e.g. event dates) */
+  period?: string
   /** short tech line under the title */
   role: string
   with?: string
@@ -17,9 +30,11 @@ export interface Project {
   cta: ProjectCta
   /** optional multiple links (e.g. live site + GitHub repo) */
   links?: ProjectAction[]
+  /** optional video/broadcast replay links (e.g. Facebook Live recordings) */
+  replays?: ProjectReplay[]
   /** one or two sentences: what it is and who it's for */
   summary: string
-  /** what I actually built — 2–4 short points */
+  /** what I actually built: 2-4 short points */
   highlights: string[]
   /** short peek under the hood / backend architecture */
   backend?: string
@@ -33,18 +48,21 @@ export interface Project {
   tags: string[]
 }
 
-// ลำดับใน array = ลำดับบนหน้าเว็บ — เพิ่ม/ลบได้ไม่จำกัด
+// ลำดับใน array = ลำดับบนหน้าเว็บ: งานฝึกงาน IconnexWorld (บริษัท ICN) ขึ้นก่อน ตามด้วยงานส่วนตัวและงานทีมของอาร์ม
 export const projects: Project[] = [
   {
     slug: 'spaceconnex',
     title: 'SpaceConnex',
+    category: 'internship',
+    originLabel: 'ฝึกงาน · IconnexWorld (บริษัท ICN)',
+    myRole: 'Full Stack Developer',
     role: 'Next.js · TypeScript · Drizzle ORM · PostgreSQL · Docker',
-    with: 'ICONNEX WORLD',
+    with: 'ICONNEX WORLD (ICN)',
     year: 2026,
     link: 'https://spaceconnex.io/',
     cta: 'Visit',
     summary:
-      'แพลตฟอร์มจับคู่ธุรกิจ B2B เชื่อมแบรนด์ เจ้าของพื้นที่ โรงงาน ผู้ซื้อ และบริษัทต่างชาติ เข้ากับพื้นที่วางขายและคู่ค้าที่เหมาะ พร้อมระบบหลังบ้าน CRM และฝากขายครบวงจร',
+      'แพลตฟอร์มจับคู่ธุรกิจ B2B ที่พัฒนาช่วงฝึกงานที่ IconnexWorld (บริษัท ICN) เชื่อมแบรนด์ เจ้าของพื้นที่ โรงงาน ผู้ซื้อ และบริษัทต่างชาติ เข้ากับพื้นที่วางขายและคู่ค้าที่เหมาะ พร้อมระบบหลังบ้าน CRM และฝากขายครบวงจร',
     highlights: [
       'ค้นหาโอกาสตามทำเลและประเภทพื้นที่ เช่น โรงแรม คาเฟ่ ร้านค้า ป๊อปอัพ พร้อมแยกข้อมูลลับไม่ให้หลุดสู่หน้าสาธารณะ',
       'ฟอร์ม GET MATCHED ที่ปรับคำถามตามบทบาท 5 แบบ เชื่อมตรงเข้าคิวคัดกรองและติดตามดีล 9 ขั้น',
@@ -58,8 +76,80 @@ export const projects: Project[] = [
     tags: ['platform', 'b2b', 'nextjs', 'postgres'],
   },
   {
+    slug: 'iconnex-live',
+    title: 'Iconnex Live',
+    category: 'internship',
+    originLabel: 'ฝึกงาน · IconnexWorld (บริษัท ICN)',
+    myRole: 'Full Stack & Realtime Systems',
+    role: 'Node.js · OBS WebSocket · LAN Control Panel',
+    with: 'ICONNEX WORLD (ICN)',
+    year: 2026,
+    link: 'https://github.com/iconnexWorld/Iconnex-Live',
+    cta: 'Code',
+    summary:
+      'ระบบกราฟิกไลฟ์สดสำหรับ OBS ที่พัฒนาขึ้นมาโดยเฉพาะเพื่อใช้ช่วยไลฟ์สดในงาน FD EXPO 2026 ของทีม IconnexWorld (บริษัท ICN) ให้ทีมงานคุมซีนและกราฟิกได้จากมือถือหรือ iPad ผ่าน Wi-Fi เดียวกัน',
+    highlights: [
+      'ออกแบบและพัฒนาเตรียมไว้ล่วงหน้าสำหรับงาน FD EXPO 2026 โดยเฉพาะ ก่อนนำไปใช้คุมไลฟ์หน้างานจริงตลอดทั้ง 4 วัน',
+      'มีฉากไลฟ์ให้ครบ ทั้งหน้ารอเริ่ม นับถอยหลัง ผู้พูด นำเสนอสไลด์ พักเบรก ไปจนถึงจบงาน',
+      'Control Panel บนมือถือ เปลี่ยนชื่อผู้พูด หัวข้อ และโลโก้พาร์ตเนอร์ได้สด',
+      'เชื่อม OBS อัตโนมัติ ติดตั้ง Scene ให้ในคลิกเดียว และแพ็กเป็นไฟล์ .exe ไฟล์เดียวพร้อมใช้งานหน้างาน',
+    ],
+    backend:
+      'เขียนเซิร์ฟเวอร์ Node.js 22 แบบ zero-framework เชื่อม OBS WebSocket API พร้อมระบบซิงก์สถานะผ่าน WebSocket เอง รองรับ rundown ซ้อมคิว และรีเพลย์ในวง LAN ผ่าน QR code มีชุดเทสต์อัตโนมัติและแพ็กเป็นไฟล์ .exe ด้วย esbuild',
+    images: ['/projects/iconnex-live-starting.jpg', '/projects/iconnex-live-presentation.jpg'],
+    imageCaptions: ['ฉากกราฟิกไลฟ์สด', 'ฉากนำเสนอสไลด์'],
+    orientation: 'landscape',
+    tags: ['live', 'obs', 'node'],
+  },
+  {
+    slug: 'fd-expo-2026',
+    title: 'FD EXPO 2026',
+    category: 'internship',
+    originLabel: 'ฝึกงาน · IconnexWorld (บริษัท ICN)',
+    myRole: 'Live Broadcast Operator',
+    period: '3-6 ธ.ค. 2569 · BITEC บางนา',
+    role: 'OBS Studio · Iconnex Live · Live Broadcast · Audio Mixer · Multi-Camera',
+    with: 'ICONNEX WORLD (ICN)',
+    year: 2026,
+    link: 'https://www.facebook.com/share/v/1ABmG6c1ur/',
+    cta: 'Watch',
+    summary:
+      'เข้าร่วมงาน Thailand Friendly Design Expo 2026 (FD EXPO 2026) ในฐานะทีม IconnexWorld (บริษัท ICN) ทำหน้าที่คุมระบบไลฟ์สดหน้างานจริงตลอด 4 วันเต็ม (3-6 ธันวาคม 2569) โดยนำโปรแกรม Iconnex Live ที่สร้างไว้ก่อนหน้ามาใช้คุมไลฟ์จริงตลอดงาน',
+    highlights: [
+      'ทำหน้าที่คุมไลฟ์หน้างานจริงตลอดวันที่ 3-6 ธันวาคม 2569 ที่งาน Thailand Friendly Design Expo 2026 (BITEC บางนา)',
+      'นำโปรแกรม Iconnex Live ที่พัฒนาขึ้นมาเพื่อช่วยไลฟ์ในงานนี้โดยเฉพาะมาใช้งานจริง ทั้งเปลี่ยนซีน ชื่อแขกรับเชิญ และกราฟิกสด',
+      'ดูแลสัญญาณภาพ มอนิเตอร์ และมิกเซอร์เสียงสำหรับการไลฟ์สดบน Facebook หลายช่วงต่อเนื่องตลอดทั้ง 4 วัน',
+    ],
+    backend:
+      'ระบบหน้างานเชื่อมต่อกล้องและอุปกรณ์เสียงเข้ามิกเซอร์ส่งต่อเข้า OBS Studio ทำงานคู่กับโปรแกรม Iconnex Live ที่พัฒนาเตรียมไว้ล่วงหน้า เพื่อสลับซีน อัปเดตข้อความ และคุมการถ่ายทอดสดหน้าบูธได้อย่างคล่องตัว',
+    replays: [
+      { label: 'ไลฟ์ช่วงที่ 1', href: 'https://www.facebook.com/share/v/1ABmG6c1ur/' },
+      { label: 'ไลฟ์ช่วงที่ 2', href: 'https://www.facebook.com/share/v/1J4rvV4KJ7/' },
+      { label: 'ไลฟ์ช่วงที่ 3', href: 'https://www.facebook.com/share/v/1BKdTb9MEv/' },
+      { label: 'ไลฟ์ช่วงที่ 4', href: 'https://www.facebook.com/share/v/19hknBRc3f/' },
+      { label: 'ไลฟ์ช่วงที่ 5', href: 'https://www.facebook.com/share/v/1ABCtTd7UK/' },
+    ],
+    images: [
+      '/projects/fd-expo-control.jpg',
+      '/projects/fd-expo-live.jpg',
+      '/projects/fd-expo-monitoring.jpg',
+      '/projects/fd-expo-booth.jpg',
+    ],
+    imageCaptions: [
+      'คุมระบบไลฟ์หน้างานจริง',
+      'เช็กเสียงและสัญญาณไลฟ์',
+      'หน้างานกับทีม IconnexWorld',
+      'คุมไลฟ์สด 3-6 ธ.ค. 2569',
+    ],
+    orientation: 'landscape',
+    tags: ['live', 'expo', 'obs', 'broadcast'],
+  },
+  {
     slug: 'hearaside',
     title: 'HEARASIDE',
+    category: 'personal',
+    originLabel: 'งานส่วนตัวของอาร์ม',
+    myRole: 'Creator & Audio/Full Stack Dev',
     role: 'C++ · Rust · VST3 · OBS Plugin · Supabase',
     year: 2026,
     link: 'https://hearaside.netlify.app/',
@@ -84,80 +174,11 @@ export const projects: Project[] = [
     tags: ['audio', 'rust', 'cpp', 'vst3', 'obs'],
   },
   {
-    slug: 'utwo-studio',
-    title: 'UTWO Studio',
-    role: 'Next.js · TypeScript · Motion · Upstash Redis',
-    with: 'UTWO',
-    year: 2026,
-    link: 'https://utwo.site/',
-    cta: 'Visit',
-    summary:
-      'เว็บโชว์ผลงานและรับคอมมิชชันของทีมทำเพลงและโมชันกราฟิก UTWO พร้อมระบบหลังบ้านให้ทีมอัปเดตงาน เรทราคา และรายชื่อสมาชิกเองได้แบบเห็นพรีวิวสด',
-    highlights: [
-      'แยกหมวดผลงานชัดเจนทั้ง Mix & Mastering Music Arrangement BGM และ Motion Graphics พร้อมดึงข้อมูลวิดีโอจาก YouTube',
-      'มีหน้าหลังบ้านในตัวให้ทีมแก้ข้อความ เรทราคา และจัดลำดับผลงานได้เองโดยไม่ต้องแตะโค้ด',
-      'ออกแบบแอนิเมชันและทรานซิชันลื่น ๆ ด้วย Motion กับ Lenis ให้เข้ากับสไตล์สตูดิโอ',
-    ],
-    backend:
-      'ใช้ Next.js App Router คู่กับ Route Handlers เก็บข้อมูลลง Upstash Redis และมีไฟล์สำรองอัตโนมัติตอน dev ล็อกสิทธิ์หลังบ้านด้วย signed cookie session ตรวจ conflict เวลาแก้ชนกันด้วย revision check และสั่ง revalidate หน้าเว็บทันทีที่กดเผยแพร่',
-    images: ['/projects/utwo-home.png', '/projects/utwo-admin.png'],
-    imageCaptions: ['หน้าเว็บสตูดิโอ', 'ระบบหลังบ้าน CMS'],
-    orientation: 'landscape',
-    tags: ['nextjs', 'redis', 'cms', 'web'],
-  },
-  {
-    slug: 'frameport',
-    title: 'FramePort',
-    role: 'Tauri · Rust · Electron · FFmpeg · yt-dlp',
-    with: 'CANDYCORE',
-    year: 2026,
-    link: 'https://candycoreproj.github.io/FramePort/',
-    cta: 'Visit',
-    links: [
-      { label: 'Visit', href: 'https://candycoreproj.github.io/FramePort/' },
-      { label: 'Code', href: 'https://github.com/CandyCoreProj/FramePort' },
-    ],
-    summary:
-      'โปรแกรมโหลดวิดีโอและแปลงไฟล์ให้พร้อมตัดต่อสำหรับ Windows และ macOS วางหลายลิงก์พร้อมกัน เลือกความละเอียดและแปลงด้วย GPU ได้ในหน้าจอเดียว',
-    highlights: [
-      'วางหลายลิงก์พร้อมกันหรือโหลดทั้งเพลย์ลิสต์ได้ คัดลิงก์ซ้ำและรันคิวต่อเนื่องแม้บางคลิปโหลดไม่ผ่าน',
-      'เลือกเซฟเป็น MP4 หรือแยกเฉพาะเสียง MP3 FLAC และ WAV พร้อมตัวเลือก H.264 H.265 ProRes หรือเก็บต้นฉบับ',
-      'ตรวจจับการ์ดจอแล้วเร่งความเร็วแปลงไฟล์ด้วย NVENC Quick Sync AMF หรือ VideoToolbox และสลับกลับมาใช้ CPU อัตโนมัติ',
-      'รองรับทั้งภาษาไทยและอังกฤษ สลับธีมสว่างมืดได้ พร้อมสคริปต์ติดตั้งและอัปเดตด้วยคำสั่งเดียว',
-    ],
-    backend:
-      'แกนหลักใช้ Tauri กับ Rust คุมคิวงานหลายไฟล์ส่งต่อ yt-dlp เข้า FFmpeg พร้อมระบบโหลดและอัปเดตเครื่องมือในแอป จัดการ PO Token และคุกกี้ YouTube เมื่อติดยืนยันตัวตน และเซ็นไฟล์ติดตั้ง Windows อัตโนมัติผ่าน GitHub Actions กับ SignPath',
-    images: ['/projects/frameport-home.png', '/projects/frameport-app.png'],
-    imageCaptions: ['หน้าเว็บไซต์ดาวน์โหลด', 'หน้าตาแอปเดสก์ท็อป'],
-    orientation: 'landscape',
-    tags: ['desktop', 'rust', 'tauri', 'ffmpeg'],
-  },
-  {
-    slug: 'iconnex-live',
-    title: 'Iconnex Live',
-    role: 'Node.js · OBS WebSocket · LAN Control Panel',
-    with: 'ICONNEX WORLD',
-    year: 2026,
-    link: 'https://github.com/iconnexWorld/Iconnex-Live',
-    cta: 'Code',
-    summary:
-      'ระบบกราฟิกไลฟ์สดสำหรับ OBS ที่ทีมงานคุมได้จากมือถือหรือ iPad ผ่าน Wi-Fi เดียวกัน ใช้จัดสัมมนาออนไลน์ให้ดูเป็นมืออาชีพโดยไม่ต้องมีคนคุมหน้าคอม',
-    highlights: [
-      'มีฉากไลฟ์ให้ครบ ทั้งหน้ารอเริ่ม นับถอยหลัง ผู้พูด นำเสนอสไลด์ พักเบรก ไปจนถึงจบงาน',
-      'Control Panel บนมือถือ เปลี่ยนชื่อผู้พูด หัวข้อ และโลโก้พาร์ตเนอร์ได้สด',
-      'เชื่อม OBS อัตโนมัติ ติดตั้ง Scene ให้ในคลิกเดียว',
-      'แพ็กเป็นไฟล์ .exe ไฟล์เดียว เครื่องปลายทางไม่ต้องลงอะไรเพิ่ม',
-    ],
-    backend:
-      'เขียนเซิร์ฟเวอร์ Node.js 22 แบบ zero-framework เชื่อม OBS WebSocket API พร้อมระบบซิงก์สถานะผ่าน WebSocket เอง รองรับ rundown ซ้อมคิว และรีเพลย์ในวง LAN ผ่าน QR code มีชุดเทสต์อัตโนมัติและแพ็กเป็นไฟล์ .exe ด้วย esbuild',
-    images: ['/projects/iconnex-live-starting.jpg', '/projects/iconnex-live-presentation.jpg'],
-    imageCaptions: ['ฉากกราฟิกไลฟ์สด', 'ฉากนำเสนอสไลด์'],
-    orientation: 'landscape',
-    tags: ['live', 'obs', 'node'],
-  },
-  {
     slug: 'promptcut',
     title: 'PromptCut',
+    category: 'personal',
+    originLabel: 'งานส่วนตัวของอาร์ม',
+    myRole: 'Creator & AI/Video Pipeline',
     role: 'Python · FFmpeg · Whisper · AI Agent',
     year: 2026,
     link: 'https://github.com/ArmZOfficial/PromptCut',
@@ -176,6 +197,61 @@ export const projects: Project[] = [
     imageCaptions: ['สั่งตัดคลิปด้วยพรอมป์', 'หน้าติดตั้งและเครื่องมือ'],
     orientation: 'portrait',
     tags: ['ai', 'video', 'python'],
+  },
+  {
+    slug: 'utwo-studio',
+    title: 'UTWO Studio',
+    category: 'team',
+    originLabel: 'พัฒนาเว็บให้ UTWO',
+    myRole: 'Full Stack Web & CMS Developer',
+    role: 'Next.js · TypeScript · Motion · Upstash Redis',
+    with: 'UTWO',
+    year: 2026,
+    link: 'https://utwo.site/',
+    cta: 'Visit',
+    summary:
+      'พัฒนาเว็บไซต์โชว์ผลงานและรับคอมมิชชันให้ทีมทำเพลงและโมชันกราฟิก UTWO พร้อมระบบหลังบ้านให้ทีมอัปเดตงาน เรทราคา และรายชื่อสมาชิกเองได้แบบเห็นพรีวิวสด',
+    highlights: [
+      'แยกหมวดผลงานชัดเจนทั้ง Mix & Mastering, Music Arrangement, BGM และ Motion Graphics พร้อมดึงข้อมูลวิดีโอจาก YouTube',
+      'มีหน้าหลังบ้านในตัวให้ทีมแก้ข้อความ เรทราคา และจัดลำดับผลงานได้เองโดยไม่ต้องแตะโค้ด',
+      'ออกแบบแอนิเมชันและทรานซิชันลื่น ๆ ด้วย Motion กับ Lenis ให้เข้ากับสไตล์สตูดิโอ',
+    ],
+    backend:
+      'ใช้ Next.js App Router คู่กับ Route Handlers เก็บข้อมูลลง Upstash Redis และมีไฟล์สำรองอัตโนมัติตอน dev ล็อกสิทธิ์หลังบ้านด้วย signed cookie session ตรวจ conflict เวลาแก้ชนกันด้วย revision check และสั่ง revalidate หน้าเว็บทันทีที่กดเผยแพร่',
+    images: ['/projects/utwo-home.png', '/projects/utwo-admin.png'],
+    imageCaptions: ['หน้าเว็บสตูดิโอ', 'ระบบหลังบ้าน CMS'],
+    orientation: 'landscape',
+    tags: ['nextjs', 'redis', 'cms', 'web'],
+  },
+  {
+    slug: 'frameport',
+    title: 'FramePort',
+    category: 'personal',
+    originLabel: 'งานส่วนตัวของอาร์ม · Founder @ CANDYCORE',
+    myRole: 'Founder & Solo Developer',
+    role: 'Tauri · Rust · Electron · FFmpeg · yt-dlp',
+    with: 'CANDYCORE',
+    year: 2026,
+    link: 'https://candycoreproj.github.io/FramePort/',
+    cta: 'Visit',
+    links: [
+      { label: 'Visit', href: 'https://candycoreproj.github.io/FramePort/' },
+      { label: 'Code', href: 'https://github.com/CandyCoreProj/FramePort' },
+    ],
+    summary:
+      'โปรแกรมโหลดวิดีโอและแปลงไฟล์ให้พร้อมตัดต่อสำหรับ Windows และ macOS วางหลายลิงก์พร้อมกัน เลือกความละเอียดและแปลงด้วย GPU ได้ในหน้าจอเดียว',
+    highlights: [
+      'วางหลายลิงก์พร้อมกันหรือโหลดทั้งเพลย์ลิสต์ได้ คัดลิงก์ซ้ำและรันคิวต่อเนื่องแม้บางคลิปโหลดไม่ผ่าน',
+      'เลือกเซฟเป็น MP4 หรือแยกเฉพาะเสียง MP3, FLAC และ WAV พร้อมตัวเลือก H.264, H.265, ProRes หรือเก็บต้นฉบับ',
+      'ตรวจจับการ์ดจอแล้วเร่งความเร็วแปลงไฟล์ด้วย NVENC, Quick Sync, AMF หรือ VideoToolbox และสลับกลับมาใช้ CPU อัตโนมัติ',
+      'รองรับทั้งภาษาไทยและอังกฤษ สลับธีมสว่างมืดได้ พร้อมสคริปต์ติดตั้งและอัปเดตด้วยคำสั่งเดียว',
+    ],
+    backend:
+      'แกนหลักใช้ Tauri กับ Rust คุมคิวงานหลายไฟล์ส่งต่อ yt-dlp เข้า FFmpeg พร้อมระบบโหลดและอัปเดตเครื่องมือในแอป จัดการ PO Token และคุกกี้ YouTube เมื่อติดยืนยันตัวตน และเซ็นไฟล์ติดตั้ง Windows อัตโนมัติผ่าน GitHub Actions กับ SignPath',
+    images: ['/projects/frameport-home.png', '/projects/frameport-app.png'],
+    imageCaptions: ['หน้าเว็บไซต์ดาวน์โหลด', 'หน้าตาแอปเดสก์ท็อป'],
+    orientation: 'landscape',
+    tags: ['desktop', 'rust', 'tauri', 'ffmpeg'],
   },
 ]
 

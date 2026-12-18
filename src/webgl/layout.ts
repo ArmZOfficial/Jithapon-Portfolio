@@ -19,7 +19,7 @@ export function heroCompact(sizes: Sizes) {
 
 /** Size of the mascot's head in the hero — everything else in the hero scales from it. */
 export function heroUnit(sizes: Sizes) {
-  if (heroCompact(sizes)) return Math.min(sizes.width * 0.6, sizes.height * 0.36)
+  if (heroCompact(sizes)) return Math.min(sizes.width * 0.56, sizes.height * 0.31)
   return Math.min(sizes.width * 0.38, sizes.height * 0.54)
 }
 
@@ -38,23 +38,26 @@ export function heroLayout(sizes: Sizes) {
   // the pointing hand (0.5u wide, see PullCord) needs this much room left of the knob
   const knobMinX = -w / 2 + 0.42 * u
   if (roomy) {
+    // keep the hanging cord clear of the top-left "who? + work" button when there is room
+    const knobX = Math.max(knobMinX, Math.min(Math.max(-sideX, -w / 2 + 235), -0.96 * u))
     return {
       unit: u,
       roomy,
-      knob: { x: Math.max(-sideX, knobMinX), y: h * 0.12 },
+      knob: { x: knobX, y: Math.min(h * 0.14, h / 2 - 78 - 0.12 * u) },
       cup: { x: -sideX, y: -h * 0.3 },
-      star: { x: sideX, y: h * 0.3 },
+      star: { x: sideX, y: Math.min(h * 0.3, h / 2 - 70 - 0.15 * u) },
       pencil: { x: Math.max(w * 0.33, 0.83 * u), y: -h * 0.36 },
       /** the hand you pull to open the panel: right edge, between the star and "nice to meet you" */
       reach: { x: w / 2, y: h * 0.05 } as { x: number; y: number } | null,
     }
   }
+  const topToyY = Math.min(h / 2 - 96, Math.max(1.12 * u, h * 0.35))
   return {
     unit: u,
     roomy,
-    knob: { x: Math.max(-w * 0.32, knobMinX), y: Math.min(h / 2 - 0.45 * u, 1.32 * u) },
+    knob: { x: Math.max(-w * 0.32, knobMinX), y: topToyY },
     cup: { x: -w * 0.3, y: -h * 0.39 },
-    star: { x: w * 0.3, y: Math.min(h * 0.36, h / 2 - 0.5 * u) },
+    star: { x: w * 0.3, y: topToyY },
     pencil: { x: w * 0.3, y: -h * 0.39 },
     // no room beside the head: the "who? + work" button does the job
     reach: null as { x: number; y: number } | null,

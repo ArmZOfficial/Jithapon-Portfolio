@@ -26,8 +26,8 @@ import { profile } from '@/data/profile'
 import { damp, dampFactor } from '@/utils/math'
 import { markerFontReady } from '@/utils/fonts'
 
-/** Drop your own sheet here (same layout as the placeholder) and it is used automatically. */
-const CUSTOM_ATLAS_URL = '/sprites/mascot.webp'
+/** Set to '/sprites/mascot.webp' once you drop a custom sheet in public/sprites/. */
+const CUSTOM_ATLAS_URL: string | null = null
 
 /** Big floating head reads better than a bust; flip to true to show the tee. */
 const SHOW_BODY = false
@@ -51,7 +51,7 @@ const LAYOUT = {
     pointerNight: { x: 0.83, y: -0.14, w: 0.9 },
   },
   /** portrait phones (heroCompact): "that's me" sits under the chin, arrow pointing up-left at it */
-  pointerCompact: { x: 0.36, y: -0.66 },
+  pointerCompact: { x: 0.22, y: -0.66 },
   /** shifts the whole composition so head + labels are centered on screen */
   offsetY: -0.12,
 } as const
@@ -207,7 +207,7 @@ export class Mascot implements Grabbable {
     })
 
     if (SHOW_BODY) {
-      this.body = part('body', LAYOUT.body.size, 5, 0.006)
+      this.body = part('body', LAYOUT.body.size, 65, 0.006)
       this.body.mesh.position.y = LAYOUT.body.y
       this.group.add(this.body.mesh)
     }
@@ -215,20 +215,21 @@ export class Mascot implements Grabbable {
     this.headPivot.position.y = LAYOUT.head.y
     this.headPivot.rotation.z = LAYOUT.head.tilt
     this.group.add(this.headPivot)
-    this.head = part('head', 1, 10, 0.008)
+    // render above labels, props, cord, reach hand, and phone so the head always sits in front
+    this.head = part('head', 1, 70, 0.008)
     this.headPivot.add(this.head.mesh, this.face)
 
     this.eyes = [-1, 1].map((side) => {
       const group = new THREE.Group()
       group.position.set(side * LAYOUT.eye.x, LAYOUT.eye.y, 0)
-      const open = part('eyeOpen', LAYOUT.eye.size, 20)
-      const closed = part('eyeClosed', LAYOUT.eye.size, 21)
-      const pupil = part('pupil', LAYOUT.pupil.size, 22, 0.02)
-      const lid = part('lid', LAYOUT.eye.size, 23)
+      const open = part('eyeOpen', LAYOUT.eye.size, 80)
+      const closed = part('eyeClosed', LAYOUT.eye.size, 81)
+      const pupil = part('pupil', LAYOUT.pupil.size, 82, 0.02)
+      const lid = part('lid', LAYOUT.eye.size, 83)
       closed.mesh.visible = false
       group.add(open.mesh, closed.mesh, pupil.mesh, lid.mesh)
 
-      const brow = part('brow', LAYOUT.brow.size, 24, 0.015)
+      const brow = part('brow', LAYOUT.brow.size, 84, 0.015)
       brow.mesh.position.set(side * LAYOUT.brow.x, LAYOUT.brow.y, 0)
 
       // sprites are drawn for the left side of the screen; mirror for the right
@@ -243,11 +244,11 @@ export class Mascot implements Grabbable {
       return { side, group, open, closed, pupil, lid, brow }
     })
 
-    this.mouth = part('mouthIdle', LAYOUT.mouth.size, 20)
+    this.mouth = part('mouthIdle', LAYOUT.mouth.size, 80)
     this.mouth.mesh.position.y = LAYOUT.mouth.y
     this.face.add(this.mouth.mesh)
 
-    this.nose = part('nose', LAYOUT.nose.size, 19)
+    this.nose = part('nose', LAYOUT.nose.size, 79)
     this.face.add(this.nose.mesh)
 
     this.resize()
@@ -363,6 +364,7 @@ export class Mascot implements Grabbable {
   }
 
   private tryLoadCustomAtlas() {
+    if (!CUSTOM_ATLAS_URL) return
     new THREE.TextureLoader().load(
       CUSTOM_ATLAS_URL,
       (tex) => {
@@ -443,8 +445,8 @@ export class Mascot implements Grabbable {
     // idle bob, stepped like hand-drawn animation on twos
     const stepped = Math.floor(elapsed * 8) / 8
     const bob = reducedMotion ? 0 : Math.sin(stepped * 2.2) * 0.012
-    // compact: the label hangs under the chin, so lift the whole thing instead of lowering it
-    const offsetY = compact ? 0.1 : LAYOUT.offsetY
+    // compact: keep the head centered so the title stays clear of the pull cord above it
+    const offsetY = compact ? -0.02 : LAYOUT.offsetY
     this.group.position.set(this.x, this.y + (offsetY * this.labelOpacity + bob) * this.size, 0)
 
     // look at the pointer, measured from the head: -1..1

@@ -52,10 +52,12 @@ export class Experience {
   readonly draggables: Draggables
   readonly reachHand: ReachHand
   private readonly disposeDebug: () => void
+  private readonly canvas: HTMLCanvasElement
   private rafId = 0
   private last = 0
 
   private constructor(canvas: HTMLCanvasElement) {
+    this.canvas = canvas
     this.sizes = Experience.readSizes()
 
     this.renderer = new THREE.WebGLRenderer({
@@ -96,6 +98,8 @@ export class Experience {
 
     window.addEventListener('resize', this.onResize)
     document.addEventListener('visibilitychange', this.onVisibility)
+    this.canvas.addEventListener('webglcontextlost', this.onContextLost)
+    this.canvas.addEventListener('webglcontextrestored', this.onContextRestored)
     if (import.meta.env.DEV) Object.assign(window, { __experience: this }) // poke at it from devtools
     this.start()
   }
@@ -127,6 +131,15 @@ export class Experience {
     else this.start()
   }
 
+  private onContextLost = (e: Event) => {
+    e.preventDefault()
+    this.stop()
+  }
+
+  private onContextRestored = () => {
+    if (!document.hidden) this.start()
+  }
+
   private start() {
     if (this.rafId) return
     this.last = performance.now()
@@ -139,9 +152,13 @@ export class Experience {
   }
 
   private tick = (now: number) => {
-    // clamp so a long frame (tab switch, breakpoint) doesn't make things jump
+    // clamp so a long frame (tab switch, breakpoint) doesn't make things jump, and guard against 0ms deltas
     const delta = Math.min((now - this.last) / 1000, 1 / 20)
     this.last = now
+    if (delta <= 0) {
+      this.rafId = requestAnimationFrame(this.tick)
+      return
+    }
     this.elapsed += delta
 
     this.mouse.update(delta)
@@ -160,6 +177,8 @@ export class Experience {
     this.stop()
     window.removeEventListener('resize', this.onResize)
     document.removeEventListener('visibilitychange', this.onVisibility)
+    this.canvas.removeEventListener('webglcontextlost', this.onContextLost)
+    this.canvas.removeEventListener('webglcontextrestored', this.onContextRestored)
     this.disposeDebug()
     this.mouse.destroy()
     this.interaction.destroy()

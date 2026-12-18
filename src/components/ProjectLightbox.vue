@@ -12,10 +12,13 @@ const project = shallowRef<Project | null>(null)
 const index = ref(0)
 const imageFailed = ref(false)
 const image = computed(() => project.value?.images[index.value])
+const caption = computed(() => project.value?.imageCaptions?.[index.value] ?? '')
 const count = computed(() => project.value?.images.length ?? 0)
 let trigger: HTMLButtonElement | null = null
 let timeline: gsap.core.Timeline | null = null
 let closing = false
+let swipeStartX = 0
+let swipeStartY = 0
 
 /** Where the card should fly from / back to: the thumbnail that opened it, relative to the card. */
 function fromTrigger() {
@@ -101,6 +104,21 @@ async function step(direction: number) {
   )
 }
 
+function onTouchStart(e: TouchEvent) {
+  if (e.touches.length !== 1) return
+  swipeStartX = e.touches[0].clientX
+  swipeStartY = e.touches[0].clientY
+}
+
+function onTouchEnd(e: TouchEvent) {
+  if (count.value < 2 || e.changedTouches.length !== 1) return
+  const dx = e.changedTouches[0].clientX - swipeStartX
+  const dy = e.changedTouches[0].clientY - swipeStartY
+  if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    step(dx < 0 ? 1 : -1)
+  }
+}
+
 defineExpose({ open, close })
 </script>
 
@@ -139,34 +157,42 @@ defineExpose({ open, close })
         </button>
       </header>
 
-      <div ref="stage" class="lightbox__stage">
+      <div
+        ref="stage"
+        class="lightbox__stage"
+        @touchstart.passive="onTouchStart"
+        @touchend.passive="onTouchEnd"
+      >
         <p v-if="imageFailed" role="status">This screenshot couldn't load.</p>
         <img
           v-else
           :key="image"
           :src="image"
-          :alt="`${project.title} screenshot ${index + 1}`"
+          :alt="caption || `${project.title} screenshot ${index + 1}`"
           decoding="async"
           @error="imageFailed = true"
         />
       </div>
 
-      <div v-if="count > 1" class="lightbox__controls">
-        <button class="lightbox__button" type="button" aria-label="Previous screenshot" data-pop @click="step(-1)">
-          <svg class="lightbox__icon" viewBox="0 0 20 14" aria-hidden="true">
-            <path d="M18 7.5 Q11 6.5 3 7 M8 2.5 L2.5 7 L8.5 11.5" />
-          </svg>
-        </button>
-        <p class="lightbox__count label" role="status">
-          <span aria-hidden="true">{{ index + 1 }} / {{ count }}</span>
-          <span class="sr-only">Screenshot {{ index + 1 }} of {{ count }}</span>
-        </p>
-        <button class="lightbox__button" type="button" aria-label="Next screenshot" data-pop @click="step(1)">
-          <svg class="lightbox__icon" viewBox="0 0 20 14" aria-hidden="true">
-            <path d="M2 7.5 Q9 6.5 17 7 M12 2.5 L17.5 7 L11.5 11.5" />
-          </svg>
-        </button>
-      </div>
+      <footer v-if="caption || count > 1" class="lightbox__footer">
+        <p v-if="caption" class="lightbox__caption" lang="th">{{ caption }}</p>
+        <div v-if="count > 1" class="lightbox__controls">
+          <button class="lightbox__button" type="button" aria-label="Previous screenshot" data-pop @click="step(-1)">
+            <svg class="lightbox__icon" viewBox="0 0 20 14" aria-hidden="true">
+              <path d="M18 7.5 Q11 6.5 3 7 M8 2.5 L2.5 7 L8.5 11.5" />
+            </svg>
+          </button>
+          <p class="lightbox__count label" role="status">
+            <span aria-hidden="true">{{ index + 1 }} / {{ count }}</span>
+            <span class="sr-only">Screenshot {{ index + 1 }} of {{ count }}</span>
+          </p>
+          <button class="lightbox__button" type="button" aria-label="Next screenshot" data-pop @click="step(1)">
+            <svg class="lightbox__icon" viewBox="0 0 20 14" aria-hidden="true">
+              <path d="M2 7.5 Q9 6.5 17 7 M12 2.5 L17.5 7 L11.5 11.5" />
+            </svg>
+          </button>
+        </div>
+      </footer>
     </div>
   </dialog>
 </template>
@@ -220,7 +246,7 @@ defineExpose({ open, close })
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   width: var(--card-width);
-  height: min(52rem, calc(100dvh - 2 * var(--gutter)), calc(var(--image-frame-height) + 9rem));
+  height: min(52rem, calc(100dvh - 2 * var(--gutter)), calc(var(--image-frame-height) + 10.5rem));
   padding: 0.75rem 0.85rem 0.6rem;
   border: 3px solid var(--c-ink);
   border-radius: var(--radius-sketch);
@@ -292,12 +318,27 @@ defineExpose({ open, close })
   }
 }
 
+.lightbox__footer {
+  display: grid;
+  gap: 0.45rem;
+  justify-items: center;
+  padding: 0.6rem 0.25rem 0.1rem;
+}
+
+.lightbox__caption {
+  max-width: 56ch;
+  color: var(--c-muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+
 .lightbox__controls {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 1.25rem;
-  padding: 0.6rem 0 0.1rem;
 }
 
 .lightbox__count {

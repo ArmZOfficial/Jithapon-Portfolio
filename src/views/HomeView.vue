@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, wa
 import SidePanel from '@/components/SidePanel.vue'
 import ThemeSwitch from '@/components/ThemeSwitch.vue'
 import PanelClose from '@/components/PanelClose.vue'
-import { appState } from '@/stores/app'
+import { appState, prefersReducedMotion } from '@/stores/app'
 import { profile } from '@/data/profile'
 import { projects } from '@/data/projects'
 import { gsap } from '@/utils/gsap'
@@ -14,6 +14,7 @@ const panelToggle = useTemplateRef<HTMLButtonElement>('panelToggle')
 const sidePanel = useTemplateRef('sidePanel')
 const showHeroControls = ref(!appState.panelOpen)
 const ui = { get value() { return [toggleWrap.value, switchWrap.value].filter(Boolean) as HTMLElement[] } }
+let lastInputWasKeyboard = false
 const phonePreview = computed(() => {
   const bounds = appState.phonePreview
   if (!appState.panelOpen || !bounds) return null
@@ -34,34 +35,72 @@ function openPhonePreview(event: MouseEvent) {
 }
 
 const onKey = (e: KeyboardEvent) => {
-  if (e.key === 'Escape') appState.panelOpen = false
+  lastInputWasKeyboard = true
+  if (e.key === 'Escape' && !document.querySelector('dialog[open]')) appState.panelOpen = false
+}
+
+const onPointerDown = () => {
+  lastInputWasKeyboard = false
 }
 
 onMounted(() => {
-  window.addEventListener('keydown', onKey)
+  window.addEventListener('keydown', onKey, true)
+  window.addEventListener('pointerdown', onPointerDown, true)
   if (appState.phase === 'loading') gsap.set(ui.value, { autoAlpha: 0, y: -24 })
 })
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKey, true)
+  window.removeEventListener('pointerdown', onPointerDown, true)
+  gsap.killTweensOf(ui.value)
+})
 
 watch(
   () => appState.panelOpen,
   async (open, _, onCleanup) => {
-    if (open) {
-      showHeroControls.value = false
-      sidePanel.value?.focus()
-      return
-    }
-
     let active = true
     onCleanup(() => {
       active = false
     })
+
+    if (open) {
+      gsap.killTweensOf(ui.value)
+      if (prefersReducedMotion || !ui.value.length) {
+        showHeroControls.value = false
+      } else {
+        gsap.to(ui.value, {
+          autoAlpha: 0,
+          y: -16,
+          duration: 0.2,
+          ease: 'power2.in',
+          onComplete: () => {
+            if (active && appState.panelOpen) showHeroControls.value = false
+          },
+        })
+      }
+      if (lastInputWasKeyboard) sidePanel.value?.focus()
+      return
+    }
+
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
     await sidePanel.value?.waitForSlide()
     if (!active) return
 
     showHeroControls.value = true
     await nextTick()
-    if (active) panelToggle.value?.focus({ preventScroll: true })
+    if (!active) return
+
+    gsap.killTweensOf(ui.value)
+    if (prefersReducedMotion) {
+      gsap.set(ui.value, { autoAlpha: 1, y: 0 })
+    } else {
+      gsap.fromTo(
+        ui.value,
+        { autoAlpha: 0, y: -18 },
+        { autoAlpha: 1, y: 0, duration: 0.42, ease: 'back.out(1.7)', stagger: 0.06 },
+      )
+    }
+
+    if (lastInputWasKeyboard) panelToggle.value?.focus({ preventScroll: true })
   },
   { flush: 'post' },
 )
@@ -88,7 +127,7 @@ watch(
     <h1 class="sr-only">{{ profile.fullName }}</h1>
     <h2 class="sr-only">{{ profile.title }}</h2>
 
-    <div v-show="showHeroControls && !appState.panelOpen" ref="toggleWrap" class="home__toggle-wrap">
+    <div v-show="showHeroControls" ref="toggleWrap" class="home__toggle-wrap">
       <button
         ref="panelToggle"
         class="home__toggle label"
@@ -104,7 +143,7 @@ watch(
       </button>
     </div>
 
-    <div v-show="showHeroControls && !appState.panelOpen" ref="switchWrap" class="home__switch">
+    <div v-show="showHeroControls" ref="switchWrap" class="home__switch">
       <ThemeSwitch />
     </div>
 
@@ -137,15 +176,21 @@ watch(
 
 .home__toggle-wrap {
   position: fixed;
-  top: 1.5rem;
-  left: 1.5rem;
+  top: max(1.5rem, env(safe-area-inset-top));
+  left: max(1.5rem, env(safe-area-inset-left));
   z-index: 3;
+
+  @media (max-width: 600px), (max-height: 500px) {
+    top: max(0.85rem, env(safe-area-inset-top));
+    left: max(0.85rem, env(safe-area-inset-left));
+  }
 }
 
 .home__toggle {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
+  min-height: 2.75rem;
   padding: 0.5rem 0.85rem;
   border: 3px solid var(--c-ink);
   border-radius: 999px;
@@ -175,13 +220,19 @@ watch(
 
 .home__switch {
   position: fixed;
-  top: 1.5rem;
-  right: 1.5rem;
+  top: max(1.5rem, env(safe-area-inset-top));
+  right: max(1.5rem, env(safe-area-inset-right));
   z-index: 3;
+
+  @media (max-width: 600px), (max-height: 500px) {
+    top: max(0.85rem, env(safe-area-inset-top));
+    right: max(0.85rem, env(safe-area-inset-right));
+  }
 }
 
 .home__phone-preview {
   position: fixed;
+  z-index: 1;
   border: 0;
   border-radius: 16px;
   background: transparent;
