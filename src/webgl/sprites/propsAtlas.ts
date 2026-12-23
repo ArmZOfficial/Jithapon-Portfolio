@@ -43,7 +43,8 @@ export type PropFrame = (typeof PROP_FRAMES)[number]
 const COLS = 4
 const ROWS = 3
 const CELL = 256
-const CUSTOM_URL = '/sprites/props.webp'
+/** Set to '/sprites/props.webp' once you drop a custom sheet in public/sprites/. */
+const CUSTOM_URL: string | null = null
 
 const PAPER = '#fff'
 const INK = '#000'
@@ -334,29 +335,48 @@ export function drawPropsAtlas(): HTMLCanvasElement {
   return canvas
 }
 
-/** One shared texture for the hand/cord and the draggables. Swaps in public/sprites/props.webp if present. */
-export function createPropsAtlas(): SpriteAtlas<PropFrame> {
+export interface PropsAtlas extends SpriteAtlas<PropFrame> {
+  dispose: () => void
+}
+
+/** One shared texture for the hand/cord and the draggables. Swaps in CUSTOM_URL if configured. */
+export function createPropsAtlas(): PropsAtlas {
   const texture = new THREE.CanvasTexture(drawPropsAtlas())
   texture.anisotropy = 4
-  const atlas: SpriteAtlas<PropFrame> = { texture, frames: gridFrames(PROP_FRAMES, COLS, ROWS) }
   let custom = false
+  let disposed = false
+  const atlas: PropsAtlas = {
+    texture,
+    frames: gridFrames(PROP_FRAMES, COLS, ROWS),
+    dispose() {
+      disposed = true
+      texture.dispose()
+    },
+  }
   // labels were lettered with a fallback font if the marker font wasn't loaded yet
   markerFontReady.then(() => {
-    if (custom) return
+    if (custom || disposed) return
     texture.image = drawPropsAtlas()
     texture.needsUpdate = true
   })
-  new THREE.TextureLoader().load(
-    CUSTOM_URL,
-    (tex) => {
-      custom = true
-      atlas.texture.image = tex.image
-      atlas.texture.needsUpdate = true
-    },
-    undefined,
-    () => {
-      /* no custom sheet — keep the placeholder */
-    },
-  )
+  if (CUSTOM_URL) {
+    new THREE.TextureLoader().load(
+      CUSTOM_URL,
+      (tex) => {
+        if (disposed) {
+          tex.dispose()
+          return
+        }
+        custom = true
+        atlas.texture.image = tex.image
+        atlas.texture.needsUpdate = true
+        tex.dispose()
+      },
+      undefined,
+      () => {
+        /* no custom sheet — keep the placeholder */
+      },
+    )
+  }
   return atlas
 }

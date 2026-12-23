@@ -5,11 +5,11 @@ import glsl from 'vite-plugin-glsl'
 
 /**
  * The site's public URL, for canonical / og:url / og:image (link previews need absolute URLs).
- * Set SITE_URL for a custom domain; on Vercel it falls back to the project's production domain.
+ * Set SITE_URL for a custom domain; falls back to Vercel's or Netlify's production URL env vars.
  * Empty in dev, so the tags become plain paths.
  */
 function siteUrl() {
-  const raw = process.env.SITE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL || ''
+  const raw = process.env.SITE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.URL || ''
   if (!raw) return ''
   return (raw.startsWith('http') ? raw : `https://${raw}`).replace(/\/+$/, '')
 }
@@ -44,8 +44,17 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   build: {
-    // three.js alone is ~550 kB minified (~140 kB gzipped) and it is needed for the first paint
-    // anyway, so splitting it would only add a request. Warn only above that.
-    chunkSizeWarningLimit: 900,
+    // three.js alone is ~550 kB minified (~140 kB gzipped); keep vendor chunks split for better caching
+    chunkSizeWarningLimit: 650,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/three/')) return 'vendor-three'
+          if (id.includes('node_modules/gsap/')) return 'vendor-gsap'
+          if (id.includes('node_modules/vue') || id.includes('node_modules/@vue/')) return 'vendor-vue'
+          if (id.includes('node_modules/simple-icons/')) return 'vendor-icons'
+        },
+      },
+    },
   },
 })

@@ -31,7 +31,6 @@ export interface Profile {
   bio: string[]
   tracks: ProfileTrack[]
   stackGroups: StackGroup[]
-  stack: string[]
   links: ProfileLink[]
   email?: string
 }
@@ -75,24 +74,6 @@ export const profile: Profile = {
       label: 'Native, Audio & AI',
       items: ['Rust', 'C++', 'Python', 'Tauri', 'Electron', 'FFmpeg'],
     },
-  ],
-  stack: [
-    'TypeScript',
-    'Next.js',
-    'React',
-    'Vue',
-    'Three.js',
-    'Node.js',
-    'PostgreSQL',
-    'Redis',
-    'Supabase',
-    'Docker',
-    'Rust',
-    'C++',
-    'Python',
-    'Tauri',
-    'Electron',
-    'FFmpeg',
   ],
   links: [
     { label: 'GitHub', href: 'https://github.com/ArmZOfficial', icon: 'github' },

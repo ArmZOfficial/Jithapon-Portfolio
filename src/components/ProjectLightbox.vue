@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, shallowRef, useTemplateRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useTemplateRef } from 'vue'
 import type { Project } from '@/data/projects'
 import { gsap } from '@/utils/gsap'
 import { prefersReducedMotion } from '@/stores/app'
@@ -118,6 +118,10 @@ function onTouchEnd(e: TouchEvent) {
     step(dx < 0 ? 1 : -1)
   }
 }
+
+onBeforeUnmount(() => {
+  timeline?.kill()
+})
 
 defineExpose({ open, close })
 </script>

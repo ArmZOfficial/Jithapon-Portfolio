@@ -15,6 +15,8 @@ const workSection = useTemplateRef<HTMLDivElement>('workSection')
 const lightbox = useTemplateRef('lightbox')
 let splits: SplitText[] = []
 let timeline: gsap.core.Timeline | null = null
+let scrollObserver: IntersectionObserver | null = null
+let visibleSlugs = new Set<string>()
 let alive = true
 
 const internshipProjects = projects.filter((p) => p.category === 'internship')
@@ -75,6 +77,34 @@ async function setFilter(filter: ProjectFilter, scrollToWork = false) {
   }
 }
 
+function setupScrollSpy() {
+  scrollObserver?.disconnect()
+  scrollObserver = null
+  visibleSlugs = new Set()
+  const scroller = scroll.value
+  if (!scroller || !appState.panelOpen) return
+
+  const items = [...scroller.querySelectorAll<HTMLElement>('[id^="project-"]')]
+  if (!items.length) return
+
+  scrollObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const slug = entry.target.id.replace(/^project-/, '')
+        if (entry.isIntersecting) visibleSlugs.add(slug)
+        else visibleSlugs.delete(slug)
+      }
+      if (appState.hoveredProject || !visibleSlugs.size) return
+      const firstVisible = visibleProjects.value.find((p) => visibleSlugs.has(p.slug))
+      if (firstVisible && appState.activeProject !== firstVisible.slug) {
+        appState.activeProject = firstVisible.slug
+      }
+    },
+    { root: scroller, rootMargin: '-12% 0px -55% 0px', threshold: 0 },
+  )
+  items.forEach((el) => scrollObserver?.observe(el))
+}
+
 onMounted(async () => {
   await markerFontReady
   if (!alive || !root.value) return
@@ -84,6 +114,7 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   alive = false
   timeline?.kill()
+  scrollObserver?.disconnect()
   splits.forEach((s) => s.revert())
 })
 
@@ -139,9 +170,25 @@ defineExpose({ focus, openPreview, waitForSlide })
 
 watch(
   () => appState.panelOpen,
-  (open) => {
-    if (open) reveal()
-    else lightbox.value?.close()
+  async (open) => {
+    if (open) {
+      reveal()
+      await nextTick()
+      setupScrollSpy()
+    } else {
+      scrollObserver?.disconnect()
+      scrollObserver = null
+      lightbox.value?.close()
+    }
+  },
+)
+
+watch(
+  () => appState.projectFilter,
+  async () => {
+    if (!appState.panelOpen) return
+    await nextTick()
+    setupScrollSpy()
   },
 )
 </script>
@@ -414,11 +461,21 @@ watch(
     }
   }
 
-  @media (min-width: 1121px) and (min-height: 1040px) {
+  @media (min-width: 1121px) {
     .side-panel__col--left {
       position: sticky;
-      top: 0;
+      top: 0.5rem;
       align-self: start;
+      max-height: calc(100dvh - 2 * var(--gap) - 3.75rem - 1.75rem);
+      margin-inline-start: -0.25rem;
+      padding: 0.25rem 0.55rem 1.25rem 0.25rem;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+
+      @media (forced-colors: none) {
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--c-muted) 65%, transparent) transparent;
+      }
     }
   }
 

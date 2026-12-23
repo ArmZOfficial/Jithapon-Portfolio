@@ -6,6 +6,26 @@ export type ProjectFilter = 'all' | 'internship' | 'personal'
 /** loading → (loader leaves) intro → (mascot has popped in) ready */
 export type Phase = 'loading' | 'intro' | 'ready'
 
+const THEME_STORAGE_KEY = 'portfolio-theme'
+
+function readSavedTheme(): Theme {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY)
+    if (saved === 'light' || saved === 'dark') return saved
+  } catch {
+    /* storage unavailable (private mode / sandboxed iframe) */
+  }
+  return 'light'
+}
+
+export function saveTheme(theme: Theme) {
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme)
+  } catch {
+    /* ignore storage write failures */
+  }
+}
+
 /**
  * Single shared state between the Vue UI and the WebGL scene.
  * Components and the scene exchange UI state here.
@@ -17,7 +37,7 @@ export const appState = reactive({
   projectFilter: 'all' as ProjectFilter,
   phonePreview: null as { slug: string; left: number; top: number; width: number; height: number } | null,
   panelOpen: false,
-  theme: 'light' as Theme,
+  theme: readSavedTheme(),
   /** Where the theme transition starts, in client pixels. */
   themeOrigin: null as { x: number; y: number } | null,
   /** set by src/mood.ts from what the visitor is doing */
@@ -33,6 +53,7 @@ export const appState = reactive({
 export function toggleThemeAt(origin: { x: number; y: number }) {
   appState.themeOrigin = origin
   appState.theme = appState.theme === 'light' ? 'dark' : 'light'
+  saveTheme(appState.theme)
 }
 
 export const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches

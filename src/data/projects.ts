@@ -70,7 +70,7 @@ export const projects: Project[] = [
     ],
     backend:
       'ออกแบบเป็น Modular Monolith บน Next.js 16 + Drizzle ORM ใช้ PostgreSQL 17 เป็นศูนย์กลาง 62 ตาราง (38 migrations) กับ REST API 138 routes แชร์ Domain Service เดียวกับ Server Actions มีตรวจสิทธิ์ RBAC 3 ชั้น แปลงรูป WebP ผ่าน Sharp และซิงก์ cache tags ข้ามหลาย replica ได้โดยไม่ต้องพึ่ง Redis ขึ้นระบบจริงด้วย Docker + Nginx',
-    images: ['/projects/spaceconnex-home.jpg', '/projects/spaceconnex-crm.jpg'],
+    images: ['/projects/spaceconnex-home.webp', '/projects/spaceconnex-crm.webp'],
     imageCaptions: ['หน้าแพลตฟอร์มหลัก', 'ระบบหลังบ้าน CRM'],
     orientation: 'landscape',
     tags: ['platform', 'b2b', 'nextjs', 'postgres'],
@@ -96,7 +96,7 @@ export const projects: Project[] = [
     ],
     backend:
       'เขียนเซิร์ฟเวอร์ Node.js 22 แบบ zero-framework เชื่อม OBS WebSocket API พร้อมระบบซิงก์สถานะผ่าน WebSocket เอง รองรับ rundown ซ้อมคิว และรีเพลย์ในวง LAN ผ่าน QR code มีชุดเทสต์อัตโนมัติและแพ็กเป็นไฟล์ .exe ด้วย esbuild',
-    images: ['/projects/iconnex-live-starting.jpg', '/projects/iconnex-live-presentation.jpg'],
+    images: ['/projects/iconnex-live-starting.webp', '/projects/iconnex-live-presentation.webp'],
     imageCaptions: ['ฉากกราฟิกไลฟ์สด', 'ฉากนำเสนอสไลด์'],
     orientation: 'landscape',
     tags: ['live', 'obs', 'node'],
@@ -130,10 +130,10 @@ export const projects: Project[] = [
       { label: 'ไลฟ์ช่วงที่ 5', href: 'https://www.facebook.com/share/v/1ABCtTd7UK/' },
     ],
     images: [
-      '/projects/fd-expo-control.jpg',
-      '/projects/fd-expo-live.jpg',
-      '/projects/fd-expo-monitoring.jpg',
-      '/projects/fd-expo-booth.jpg',
+      '/projects/fd-expo-control.webp',
+      '/projects/fd-expo-live.webp',
+      '/projects/fd-expo-monitoring.webp',
+      '/projects/fd-expo-booth.webp',
     ],
     imageCaptions: [
       'คุมระบบไลฟ์หน้างานจริง',
@@ -193,7 +193,7 @@ export const projects: Project[] = [
     ],
     backend:
       'ออกแบบเป็นไปป์ไลน์ CLI ภาษา Python เชื่อม Whisper ในเครื่องเข้ากับชุด FFmpeg filtergraph เพื่อตัดช่วงเงียบ ซ้อนซับเคลื่อนไหว คุมความดัง -14 LUFS และรันสคริปต์ตรวจคุณภาพไฟล์อัตโนมัติให้ AI Agent เรียกใช้งานได้ครบจบ',
-    images: ['/projects/promptcut-use.png', '/projects/promptcut-install.png'],
+    images: ['/projects/promptcut-use.webp', '/projects/promptcut-install.webp'],
     imageCaptions: ['สั่งตัดคลิปด้วยพรอมป์', 'หน้าติดตั้งและเครื่องมือ'],
     orientation: 'portrait',
     tags: ['ai', 'video', 'python'],
@@ -218,7 +218,7 @@ export const projects: Project[] = [
     ],
     backend:
       'ใช้ Next.js App Router คู่กับ Route Handlers เก็บข้อมูลลง Upstash Redis และมีไฟล์สำรองอัตโนมัติตอน dev ล็อกสิทธิ์หลังบ้านด้วย signed cookie session ตรวจ conflict เวลาแก้ชนกันด้วย revision check และสั่ง revalidate หน้าเว็บทันทีที่กดเผยแพร่',
-    images: ['/projects/utwo-home.png', '/projects/utwo-admin.png'],
+    images: ['/projects/utwo-home.webp', '/projects/utwo-admin.webp'],
     imageCaptions: ['หน้าเว็บสตูดิโอ', 'ระบบหลังบ้าน CMS'],
     orientation: 'landscape',
     tags: ['nextjs', 'redis', 'cms', 'web'],
@@ -248,7 +248,7 @@ export const projects: Project[] = [
     ],
     backend:
       'แกนหลักใช้ Tauri กับ Rust คุมคิวงานหลายไฟล์ส่งต่อ yt-dlp เข้า FFmpeg พร้อมระบบโหลดและอัปเดตเครื่องมือในแอป จัดการ PO Token และคุกกี้ YouTube เมื่อติดยืนยันตัวตน และเซ็นไฟล์ติดตั้ง Windows อัตโนมัติผ่าน GitHub Actions กับ SignPath',
-    images: ['/projects/frameport-home.png', '/projects/frameport-app.png'],
+    images: ['/projects/frameport-home.webp', '/projects/frameport-app.webp'],
     imageCaptions: ['หน้าเว็บไซต์ดาวน์โหลด', 'หน้าตาแอปเดสก์ท็อป'],
     orientation: 'landscape',
     tags: ['desktop', 'rust', 'tauri', 'ffmpeg'],

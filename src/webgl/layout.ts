@@ -38,8 +38,8 @@ export function heroLayout(sizes: Sizes) {
   // the pointing hand (0.5u wide, see PullCord) needs this much room left of the knob
   const knobMinX = -w / 2 + 0.42 * u
   if (roomy) {
-    // keep the hanging cord clear of the top-left "who? + work" button when there is room
-    const knobX = Math.max(knobMinX, Math.min(Math.max(-sideX, -w / 2 + 235), -0.96 * u))
+    // keep the hanging cord clear of the top-left "who? + work" button (~245px wide with margin)
+    const knobX = Math.max(knobMinX, Math.min(Math.max(-sideX, -w / 2 + 265), -0.9 * u))
     return {
       unit: u,
       roomy,
@@ -52,12 +52,14 @@ export function heroLayout(sizes: Sizes) {
     }
   }
   const topToyY = Math.min(h / 2 - 96, Math.max(1.12 * u, h * 0.35))
+  // place the cord in the open gap between the top-left "who? + work" button and the top-right switch
+  const compactKnobX = Math.min(w * 0.14, Math.max(knobMinX, -w / 2 + 218))
   return {
     unit: u,
     roomy,
-    knob: { x: Math.max(-w * 0.32, knobMinX), y: topToyY },
+    knob: { x: compactKnobX, y: topToyY },
     cup: { x: -w * 0.3, y: -h * 0.39 },
-    star: { x: w * 0.3, y: topToyY },
+    star: { x: Math.max(w * 0.34, compactKnobX + 0.48 * u), y: topToyY },
     pencil: { x: w * 0.3, y: -h * 0.39 },
     // no room beside the head: the "who? + work" button does the job
     reach: null as { x: number; y: number } | null,

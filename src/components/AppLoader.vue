@@ -51,8 +51,9 @@ onMounted(async () => {
 
 <template>
   <div v-if="!done" ref="root" class="loader" role="status" aria-live="polite">
-    <p class="loader__count">{{ percent }}<span class="loader__pct">%</span></p>
-    <p class="loader__note label">{{ note }}</p>
+    <span class="sr-only">Loading portfolio</span>
+    <p class="loader__count" aria-hidden="true">{{ percent }}<span class="loader__pct">%</span></p>
+    <p class="loader__note label" aria-hidden="true">{{ note }}</p>
     <!-- hand-drawn wavy bottom edge -->
     <svg class="loader__edge" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
       <path

@@ -57,6 +57,7 @@ export class PhoneMockup {
   private width = 1
   private x = 0
   private y = 0
+  private disposed = false
 
   constructor(exp: Experience) {
     this.exp = exp
@@ -141,18 +142,27 @@ export class PhoneMockup {
       texture.colorSpace = THREE.SRGBColorSpace
       source = { texture, aspect: fallbackAspect, video }
       video.addEventListener('loadedmetadata', () => {
+        if (this.disposed) return
         if (video.videoWidth) source.aspect = video.videoWidth / video.videoHeight
       })
-      video.addEventListener('error', () => this.fallback(source, project, index))
+      video.addEventListener('error', () => {
+        if (!this.disposed) this.fallback(source, project, index)
+      })
     } else if (media && IMAGE_RE.test(media)) {
       const texture = new THREE.TextureLoader().load(
         media,
         (tex) => {
+          if (this.disposed) {
+            tex.dispose()
+            return
+          }
           const img = tex.image as { width: number; height: number }
           source.aspect = img.width / img.height
         },
         undefined,
-        () => this.fallback(source, project, index),
+        () => {
+          if (!this.disposed) this.fallback(source, project, index)
+        },
       )
       texture.colorSpace = THREE.SRGBColorSpace
       texture.anisotropy = 4
@@ -312,6 +322,7 @@ export class PhoneMockup {
   }
 
   dispose() {
+    this.disposed = true
     this.timeline?.kill()
     appState.phonePreview = null
     for (const s of this.sources.values()) {

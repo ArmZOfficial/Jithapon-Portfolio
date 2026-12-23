@@ -50,6 +50,9 @@ function chooseTrack(filter: Exclude<ProjectFilter, 'all'>) {
           </span>
           <strong class="about__track-title">{{ track.title }}</strong>
           <span class="about__track-detail">{{ track.detail }}</span>
+          <span class="about__track-cta" aria-hidden="true">
+            {{ appState.projectFilter === track.filter ? 'คลิกอีกครั้งเพื่อแสดงทั้งหมด ×' : 'ดูงานกลุ่มนี้ ↓' }}
+          </span>
         </button>
       </div>
     </div>
@@ -262,6 +265,17 @@ function chooseTrack(filter: Exclude<ProjectFilter, 'all'>) {
 
   .about__track.is-active.is-internship & {
     color: color-mix(in srgb, var(--c-intern-ink) 86%, transparent);
+  }
+}
+
+.about__track-cta {
+  margin-top: 0.12rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: color-mix(in srgb, var(--c-accent) 70%, var(--c-ink));
+
+  .about__track.is-active.is-internship & {
+    color: var(--c-intern-ink);
   }
 }
 

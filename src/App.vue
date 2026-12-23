@@ -2,7 +2,7 @@
 import { onBeforeUnmount, onMounted, watchEffect } from 'vue'
 import WebGLCanvas from './components/WebGLCanvas.vue'
 import AppLoader from './components/AppLoader.vue'
-import { appState } from './stores/app'
+import { appState, saveTheme } from './stores/app'
 import { palettes } from './theme'
 import { setupMood } from './mood'
 
@@ -23,6 +23,7 @@ watchEffect(() => {
   root.setProperty('--c-intern-border', p.internBorder)
   root.setProperty('--c-intern-ink', p.internInk)
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', p.bg)
+  saveTheme(appState.theme)
 })
 
 let disposeMood = () => {}

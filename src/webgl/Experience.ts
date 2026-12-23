@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { watch } from 'vue'
 import { Camera } from './Camera'
 import { Mouse } from './Mouse'
 import { Background } from './objects/Background'
@@ -8,10 +9,10 @@ import { PullCord } from './objects/PullCord'
 import { Draggables } from './objects/Draggables'
 import { ReachHand } from './objects/ReachHand'
 import { Interaction } from './Interaction'
-import { createPropsAtlas } from './sprites/propsAtlas'
-import type { SpriteAtlas } from './sprites/atlas'
-import type { PropFrame } from './sprites/propsAtlas'
+import { createPropsAtlas, type PropsAtlas } from './sprites/propsAtlas'
+import { PANEL } from './layout'
 import { setupDebug } from './debug'
+import { appState } from '@/stores/app'
 
 export interface Sizes {
   width: number
@@ -47,14 +48,16 @@ export class Experience {
   readonly background: Background
   readonly mascot: Mascot
   readonly phone: PhoneMockup
-  readonly props: SpriteAtlas<PropFrame>
+  readonly props: PropsAtlas
   readonly pullCord: PullCord
   readonly draggables: Draggables
   readonly reachHand: ReachHand
   private readonly disposeDebug: () => void
+  private readonly stopPauseWatch: () => void
   private readonly canvas: HTMLCanvasElement
   private rafId = 0
   private last = 0
+  private mobilePanelPauseAt = 0
 
   private constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas
@@ -95,6 +98,20 @@ export class Experience {
     this.interaction.add(this.mascot) // grab the face and pull it around
 
     this.disposeDebug = setupDebug(this.mascot.placeholderCanvas)
+    this.stopPauseWatch = watch(
+      () => [appState.panelOpen, appState.theme] as const,
+      ([open], prev) => {
+        const themeChanged = prev !== undefined && prev[1] !== appState.theme
+        if (open && this.isMobileOccluded()) {
+          // let the slide-in (or theme spill) finish before pausing the background WebGL loop
+          this.mobilePanelPauseAt = performance.now() + (themeChanged ? 1650 : 500)
+          if (themeChanged && !document.hidden) this.start()
+        } else {
+          this.mobilePanelPauseAt = 0
+          if (!document.hidden) this.start()
+        }
+      },
+    )
 
     window.addEventListener('resize', this.onResize)
     document.addEventListener('visibilitychange', this.onVisibility)
@@ -112,6 +129,10 @@ export class Experience {
     }
   }
 
+  private isMobileOccluded() {
+    return this.sizes.width < PANEL.minDesktopWidth
+  }
+
   private onResize = () => {
     this.sizes = Experience.readSizes()
     this.renderer.setPixelRatio(this.sizes.pixelRatio)
@@ -124,11 +145,19 @@ export class Experience {
     this.pullCord.resize()
     this.draggables.resize()
     this.reachHand.resize()
+    if (!appState.panelOpen || !this.isMobileOccluded()) {
+      this.mobilePanelPauseAt = 0
+      if (!document.hidden) this.start()
+    } else if (this.mobilePanelPauseAt === 0) {
+      this.mobilePanelPauseAt = performance.now() + 200
+    }
   }
 
   private onVisibility = () => {
     if (document.hidden) this.stop()
-    else this.start()
+    else if (!appState.panelOpen || !this.isMobileOccluded() || this.mobilePanelPauseAt === 0 || performance.now() < this.mobilePanelPauseAt) {
+      this.start()
+    }
   }
 
   private onContextLost = (e: Event) => {
@@ -152,6 +181,10 @@ export class Experience {
   }
 
   private tick = (now: number) => {
+    if (appState.panelOpen && this.isMobileOccluded() && this.mobilePanelPauseAt > 0 && now >= this.mobilePanelPauseAt) {
+      this.stop()
+      return
+    }
     // clamp so a long frame (tab switch, breakpoint) doesn't make things jump, and guard against 0ms deltas
     const delta = Math.min((now - this.last) / 1000, 1 / 20)
     this.last = now
@@ -180,6 +213,7 @@ export class Experience {
     this.canvas.removeEventListener('webglcontextlost', this.onContextLost)
     this.canvas.removeEventListener('webglcontextrestored', this.onContextRestored)
     this.disposeDebug()
+    this.stopPauseWatch()
     this.mouse.destroy()
     this.interaction.destroy()
     this.background.dispose()
@@ -188,7 +222,7 @@ export class Experience {
     this.pullCord.dispose()
     this.draggables.dispose()
     this.reachHand.dispose()
-    this.props.texture.dispose()
+    this.props.dispose()
     this.renderer.dispose()
     Experience.instance = null
   }
