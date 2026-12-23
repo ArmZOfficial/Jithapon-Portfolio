@@ -462,6 +462,8 @@ watch(
   }
 
   @media (min-width: 1121px) {
+    padding-bottom: 0;
+
     .side-panel__col--left {
       position: sticky;
       top: 0.5rem;
@@ -476,6 +478,10 @@ watch(
         scrollbar-width: thin;
         scrollbar-color: color-mix(in srgb, var(--c-muted) 65%, transparent) transparent;
       }
+    }
+
+    .side-panel__col--right {
+      padding-bottom: 4rem;
     }
   }
 
