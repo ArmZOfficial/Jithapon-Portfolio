@@ -65,8 +65,8 @@ const projectGroups = computed(() => {
       kicker: 'Personal & Team',
       title: t({ th: 'งานส่วนตัวของอาร์ม & งานทีม', en: "Arm's personal & team work" }),
       subtitle: t({
-        th: 'โปรเจกต์ที่สร้างเอง (รวมถึง CANDYCORE) และเว็บไซต์ของ UTWO ทีมที่อาร์มเป็น Mixer อยู่',
-        en: 'Projects I built myself (including CANDYCORE) and the website of UTWO, the team I mix for',
+        th: 'โปรเจกต์ที่สร้างเอง (รวมถึง CANDYCORE) โปรเจกต์จบที่ทำกับเพื่อน และเว็บไซต์ของ UTWO ทีมที่อาร์มเป็น Mixer อยู่',
+        en: 'Projects I built myself (including CANDYCORE), a final-year project with a friend, and the website of UTWO, the team I mix for',
       }),
       items: personalProjects,
     })

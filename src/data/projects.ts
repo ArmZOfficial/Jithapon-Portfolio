@@ -276,6 +276,57 @@ export const projects: Project[] = [
     tags: ['audio', 'rust', 'cpp', 'vst3', 'obs'],
   },
   {
+    slug: 'bru-leave',
+    title: 'BRU Leave Management',
+    category: 'team',
+    originLabel: { th: 'โปรเจกต์จบ · ทำกับเพื่อน', en: 'Final-year project · Team work' },
+    myRole: 'Full Stack Developer',
+    role: 'React · Node.js · Express · MySQL · Docker',
+    year: 2026,
+    link: 'https://leave-bru.vercel.app/',
+    cta: 'Visit',
+    summary: {
+      th: 'โปรเจกต์จบที่อาร์มทำกับเพื่อน เปลี่ยนการลาด้วยกระดาษของบุคลากรให้จบได้ในเว็บเดียว ตั้งแต่ยื่นใบลา รออนุมัติ ไปจนถึงออกรายงาน โดยใช้มหาวิทยาลัยราชภัฏบุรีรัมย์เป็นกรณีศึกษา',
+      en: 'My final-year project, built with a friend. It takes staff leave off paper and into one web app, from request to approval to reports, with Buriram Rajabhat University as the case study.',
+    },
+    highlights: [
+      {
+        th: 'เลือกลาได้ 8 ประเภท ทั้งเต็มวันและครึ่งวัน แนบเอกสาร เช็กวันลาคงเหลือ แล้วโหลดใบลาเป็น PDF ตามแบบฟอร์มราชการ',
+        en: 'Staff pick from 8 types of leave, full or half day, attach documents, check their remaining days, and download the official form as a PDF',
+      },
+      {
+        th: 'ใบลาส่งต่อให้อนุมัติทีละขั้น จากหัวหน้างาน คณบดี ถึงรองอธิการบดี พร้อมปฏิทินที่ดูได้ว่าใครในทีมลาวันไหน',
+        en: 'Each request moves up step by step, from department head to dean to vice president, and a calendar shows who on the team is away',
+      },
+      {
+        th: 'ฝ่ายบุคคลดูแลใบลา รายชื่อบุคลากร และวันหยุดได้ในที่เดียว แล้วส่งออกรายงานเป็น Excel หรือ PDF',
+        en: 'HR handles leave, staff records and holidays in one place, and exports reports to Excel or PDF',
+      },
+      {
+        th: 'อาร์มปรับหน้าอนุมัติ ปฏิทิน และเมนูบนมือถือให้ใช้ง่ายขึ้น ทำระบบกันวันลาซ้อน และให้ใบลา PDF เติมข้อมูลการลาครั้งก่อนอัตโนมัติ',
+        en: 'I made the approval, calendar and mobile menu screens easier to use, blocked overlapping leave dates, and had the PDF fill in the previous leave by itself',
+      },
+    ],
+    backend: {
+      th: 'หน้าเว็บเขียนด้วย React กับ TanStack Query ต่อกับ REST API ที่ใช้ Express, Sequelize และ MySQL แบ่งสิทธิ์ผู้ใช้เป็น 5 บทบาท แจ้งเตือนสดผ่าน SSE ส่งอีเมลผ่านคิวเบื้องหลัง ตั้งยอดวันลาใหม่ให้เองทุกปีงบประมาณ และทดสอบด้วย Jest กับ Playwright',
+      en: 'A React front end with TanStack Query talks to a REST API built with Express and Sequelize on MySQL. It has 5 user roles, real-time notifications over SSE, email sent through a background queue, leave balances renewed every fiscal year, and Jest and Playwright tests.',
+    },
+    images: [
+      '/projects/bru-leave-history.webp',
+      '/projects/bru-leave-calendar.webp',
+      '/projects/bru-leave-request.webp',
+      '/projects/bru-leave-admin.webp',
+    ],
+    imageCaptions: [
+      { th: 'ประวัติและสถานะใบลา', en: 'Leave history and status' },
+      { th: 'ปฏิทินวันลาของทีม', en: 'Team leave calendar' },
+      { th: 'ฟอร์มยื่นลา', en: 'Leave request form' },
+      { th: 'หน้าจัดการของฝ่ายบุคคล', en: 'HR leave management' },
+    ],
+    orientation: 'landscape',
+    tags: ['react', 'express', 'mysql', 'web'],
+  },
+  {
     slug: 'utwo-studio',
     title: 'UTWO Studio',
     category: 'team',
