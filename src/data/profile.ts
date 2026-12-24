@@ -52,13 +52,13 @@ export const profile: Profile = {
       filter: 'internship',
       badge: 'ฝึกงาน · ICN',
       title: 'IconnexWorld (บริษัท ICN)',
-      detail: 'พัฒนา SpaceConnex, สร้าง Iconnex Live และคุมไลฟ์หน้างานจริงที่ FD EXPO 2026',
+      detail: 'พัฒนา SpaceConnex, สร้าง Iconnex Live, คุมไลฟ์หน้างานจริงที่ FD EXPO 2026 และทำ PromptCut ให้ AI ตัดคลิป',
     },
     {
       filter: 'personal',
       badge: 'ส่วนตัว & ทีม',
       title: 'งานส่วนตัว & งานทีม',
-      detail: 'ปลั๊กอินเสียง VST3, AI ตัดคลิป, แอปเดสก์ท็อป (Founder CANDYCORE) และเว็บของทีม UTWO',
+      detail: 'ปลั๊กอินเสียง VST3, แอปเดสก์ท็อป (Founder CANDYCORE) และเว็บของทีม UTWO',
     },
   ],
   stackGroups: [
