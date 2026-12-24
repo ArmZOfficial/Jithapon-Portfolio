@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import SidePanel from '@/components/SidePanel.vue'
 import ThemeSwitch from '@/components/ThemeSwitch.vue'
 import PanelClose from '@/components/PanelClose.vue'
@@ -105,6 +106,46 @@ watch(
   { flush: 'post' },
 )
 
+// The open panel lives in the URL (#work, or #<project slug>), so Back closes it and a project can be linked to.
+const route = useRoute()
+const router = useRouter()
+const hashSlug = computed(() => projects.find(({ slug }) => route.hash === `#${slug}`)?.slug)
+const isPanelHash = computed(() => route.hash === '#work' || !!hashSlug.value)
+
+async function followHash() {
+  const wasOpen = appState.panelOpen
+  appState.panelOpen = isPanelHash.value
+  if (!hashSlug.value) return
+  await nextTick()
+  sidePanel.value?.jumpTo(hashSlug.value, wasOpen)
+}
+
+watch(
+  () => route.hash,
+  () => {
+    if (appState.phase !== 'loading') followHash()
+  },
+)
+
+watch(
+  () => appState.panelOpen,
+  (open) => {
+    if (open === isPanelHash.value) return
+    if (open) {
+      router.push({ query: route.query, hash: '#work' })
+      return
+    }
+    // opened from the hero: step back to it. Landed straight on a panel link: there is nothing of ours behind it.
+    const back: unknown = window.history.state?.back
+    if (typeof back === 'string' && !back.includes('#')) router.back()
+    else router.replace({ query: route.query, hash: '' })
+  },
+)
+
+function showProjectInUrl(slug: string) {
+  router.replace({ query: route.query, hash: `#${slug}` })
+}
+
 // UI chrome drops in once the loader has left
 watch(
   () => appState.phase,
@@ -118,6 +159,7 @@ watch(
       ease: 'back.out(2)',
       stagger: 0.1,
     })
+    if (isPanelHash.value) followHash()
   },
 )
 </script>
@@ -147,7 +189,7 @@ watch(
       <ThemeSwitch />
     </div>
 
-    <SidePanel ref="sidePanel" />
+    <SidePanel ref="sidePanel" @jump="showProjectInUrl" />
     <PanelClose />
     <button
       v-if="phonePreview"

@@ -3,7 +3,7 @@ import { mulberry32, sketchLine } from './mascotAtlas'
 /**
  * Hand-lettered labels around the mascot, drawn to a canvas so they boil with the drawing.
  *   1024 × 768, one column, three rows:
- *     row 1: title        — "Hello, my name is" + your name
+ *     row 1: title        — "Hello, my name is" + your name + your role
  *     row 2: pointer      — "NICE TO MEET YOU!" with an arrow pointing left (at the head)
  *     row 3: pointerNight — same idea for the dark-mode alter ego
  * Black = ink.
@@ -67,25 +67,28 @@ export function handLetter(
 
 const TITLE_FONT = '"Fraunces", Georgia, "Times New Roman", serif'
 
-/** "Hello, my name is" in a small italic, the name large in a semi-bold soft serif, both straight. */
-function drawTitle(ctx: Ctx, name: string) {
+/** "Hello, my name is" in a small italic, the name large in a semi-bold soft serif, the role below, all straight. */
+function drawTitle(ctx: Ctx, name: string, role: string) {
   ctx.save()
   ctx.fillStyle = '#000'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'alphabetic'
 
   ctx.font = `italic 400 58px ${TITLE_FONT}`
-  ctx.fillText("Hello, my name is", W / 2, 76)
+  ctx.fillText("Hello, my name is", W / 2, 50)
 
   // shrink long names to fit
-  ctx.font = `600 150px ${TITLE_FONT}`
-  const fit = Math.min(150, (150 * (W * 0.9)) / ctx.measureText(name).width)
+  ctx.font = `600 140px ${TITLE_FONT}`
+  const fit = Math.min(140, (140 * (W * 0.9)) / ctx.measureText(name).width)
   ctx.font = `600 ${fit}px ${TITLE_FONT}`
-  ctx.fillText(name, W / 2, 214)
+  ctx.fillText(name, W / 2, 168)
+
+  ctx.font = `600 50px ${TITLE_FONT}`
+  ctx.fillText(role, W / 2, 238)
   ctx.restore()
 }
 
-export function drawLabelsAtlas(name: string): HTMLCanvasElement {
+export function drawLabelsAtlas(name: string, role: string): HTMLCanvasElement {
   const canvas = document.createElement('canvas')
   canvas.width = W
   canvas.height = H * LABEL_ROWS
@@ -96,7 +99,7 @@ export function drawLabelsAtlas(name: string): HTMLCanvasElement {
   const rand = mulberry32(4242)
 
   // row 1 — title: calm and tidy (soft serif, mixed case, no wobble) — the doodles bring the fun
-  drawTitle(ctx, name)
+  drawTitle(ctx, name, role)
 
   // rows 2–3 — pointers: arrow on the left pointing at the head, text on the right
   ;(['pointer', 'pointerNight'] as const).forEach((frame, i) => {

@@ -83,15 +83,18 @@ function leaveProject() {
       <li v-for="point in project.highlights" :key="point">{{ point }}</li>
     </ul>
 
-    <div v-if="project.backend" class="project__backend" lang="th">
-      <span class="project__backend-label">
+    <details v-if="project.backend" class="project__backend" lang="th">
+      <summary class="project__backend-label">
         <svg class="project__backend-icon" viewBox="0 0 20 14" aria-hidden="true">
           <path d="M6.5 2.5 L2 7 L6.5 11.5 M13.5 2.5 L18 7 L13.5 11.5 M11.2 1.8 L8.8 12.2" />
         </svg>
         เบื้องหลังระบบ
-      </span>
+        <svg class="project__backend-chevron" viewBox="0 0 14 10" aria-hidden="true">
+          <path d="M2 2.5 L7 7.5 L12 2.5" />
+        </svg>
+      </summary>
       <p>{{ project.backend }}</p>
-    </div>
+    </details>
 
     <div v-if="project.replays?.length" class="project__replays" lang="th">
       <span class="project__replays-label">
@@ -139,7 +142,6 @@ function leaveProject() {
 .project {
   position: relative;
   padding: 1.75rem 0 2.15rem;
-  scroll-margin-top: 1.25rem;
 
   // hand-drawn wavy rule between projects
   &::after {
@@ -330,7 +332,7 @@ function leaveProject() {
 .project__backend {
   max-width: 62ch;
   margin-top: 0.95rem;
-  padding: 0.78rem 0.95rem;
+  padding: 0 0.95rem;
   border: 2px dashed color-mix(in srgb, var(--c-ink) 45%, transparent);
   border-radius: 12px 6px 14px 6px / 6px 12px 6px 11px;
   background: color-mix(in srgb, var(--c-ink) 4%, var(--c-bg));
@@ -339,20 +341,28 @@ function leaveProject() {
   color: var(--c-muted);
 
   p {
-    margin-top: 0.3rem;
+    padding-bottom: 0.78rem;
   }
 }
 
 .project__backend-label {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 0.4rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
   font-size: 0.78rem;
   font-weight: 700;
   color: color-mix(in srgb, var(--c-accent) 78%, var(--c-ink));
 }
 
-.project__backend-icon {
+.project__backend-icon,
+.project__backend-chevron {
   width: 1.05em;
   height: 0.8em;
   fill: none;
@@ -360,6 +370,15 @@ function leaveProject() {
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.project__backend-chevron {
+  margin-inline-start: auto;
+  transition: rotate 0.2s ease;
+
+  [open] > .project__backend-label & {
+    rotate: 180deg;
+  }
 }
 
 .project__replays {

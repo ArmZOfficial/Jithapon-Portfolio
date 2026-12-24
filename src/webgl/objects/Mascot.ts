@@ -182,7 +182,7 @@ export class Mascot implements Grabbable {
     }
 
     // ── labels: own texture, same time/colors ──
-    this.labelTexture = new THREE.CanvasTexture(drawLabelsAtlas(profile.name))
+    this.labelTexture = new THREE.CanvasTexture(drawLabelsAtlas(profile.name, profile.title))
     this.labelTexture.anisotropy = 4
     const labelAtlas: SpriteAtlas<LabelFrame> = {
       texture: this.labelTexture,
@@ -260,7 +260,7 @@ export class Mascot implements Grabbable {
     // labels were drawn with fallback fonts if the marker font wasn't ready yet — redraw
     markerFontReady.then(() => {
       if (this.disposed) return
-      this.labelTexture.image = drawLabelsAtlas(profile.name)
+      this.labelTexture.image = drawLabelsAtlas(profile.name, profile.title)
       this.labelTexture.needsUpdate = true
     })
   }

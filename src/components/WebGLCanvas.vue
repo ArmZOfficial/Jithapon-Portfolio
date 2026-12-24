@@ -36,6 +36,7 @@ onBeforeUnmount(() => {
     <canvas v-show="!failed" ref="canvas" class="webgl__canvas" aria-hidden="true" />
     <div v-if="failed" class="webgl__fallback" aria-hidden="true">
       <p class="title">Hello, my name is {{ profile.name }}</p>
+      <p>{{ profile.title }}</p>
       <p class="label">(my drawings need WebGL, the work is still all here)</p>
     </div>
   </div>

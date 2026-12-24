@@ -3,11 +3,14 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, wa
 import AboutBlock from './AboutBlock.vue'
 import ProjectItem from './ProjectItem.vue'
 import ProjectLightbox from './ProjectLightbox.vue'
+import StackBlock from './StackBlock.vue'
 import ThemeSwitch from './ThemeSwitch.vue'
 import { appState, prefersReducedMotion, type ProjectFilter } from '@/stores/app'
 import { projects, type Project } from '@/data/projects'
 import { gsap, splitChars, type SplitText } from '@/utils/gsap'
 import { markerFontReady } from '@/utils/fonts'
+
+const emit = defineEmits<{ jump: [slug: string] }>()
 
 const root = ref<HTMLElement | null>(null)
 const scroll = useTemplateRef<HTMLDivElement>('scroll')
@@ -62,6 +65,9 @@ const projectGroups = computed(() => {
   }
   return groups
 })
+
+/** space left above a project after jumping to it, px */
+const JUMP_GAP = 44
 
 const projectNumber = (slug: string) => projects.findIndex((p) => p.slug === slug) + 1
 
@@ -140,10 +146,25 @@ function reveal() {
     )
 }
 
-function jumpTo(slug: string) {
+async function jumpTo(slug: string, smooth = true) {
+  // a link can point at a project the current filter hides
+  if (!visibleProjects.value.some((p) => p.slug === slug)) {
+    appState.projectFilter = 'all'
+    await nextTick()
+  }
   appState.activeProject = slug
   const target = root.value?.querySelector<HTMLElement>(`#project-${slug}`)
-  target?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' })
+  if (!target || !scroll.value) return
+  // offsetTop, not scrollIntoView: that one lands off target while the panel is still sliding in tilted
+  scroll.value.scrollTo({
+    top: target.offsetTop - scroll.value.offsetTop - JUMP_GAP,
+    behavior: prefersReducedMotion || !smooth ? 'auto' : 'smooth',
+  })
+}
+
+function selectJump(slug: string) {
+  jumpTo(slug)
+  emit('jump', slug)
 }
 
 function openPreview(project: Project, index: number, trigger: HTMLButtonElement) {
@@ -166,7 +187,7 @@ async function waitForSlide() {
   }
 }
 
-defineExpose({ focus, openPreview, waitForSlide })
+defineExpose({ focus, jumpTo, openPreview, waitForSlide })
 
 watch(
   () => appState.panelOpen,
@@ -251,7 +272,7 @@ watch(
             type="button"
             class="side-panel__jump-btn"
             :class="{ 'is-active': appState.activeProject === project.slug }"
-            @click="jumpTo(project.slug)"
+            @click="selectJump(project.slug)"
           >
             {{ project.title }}
           </button>
@@ -276,6 +297,8 @@ watch(
           </section>
         </div>
       </div>
+
+      <StackBlock class="side-panel__stack" data-reveal />
     </div>
 
     <ProjectLightbox ref="lightbox" />
@@ -461,8 +484,13 @@ watch(
     }
   }
 
+  // One of the two stack blocks shows: beside the work on wide screens, after it on narrow ones.
   @media (min-width: 1121px) {
     padding-bottom: 0;
+
+    .side-panel__stack {
+      display: none;
+    }
 
     .side-panel__col--left {
       position: sticky;
@@ -489,6 +517,10 @@ watch(
     grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
     padding-bottom: 3rem;
+
+    .side-panel__col--left :deep(.about__stack-wrap) {
+      display: none;
+    }
   }
 }
 
@@ -599,10 +631,24 @@ watch(
   flex-wrap: wrap;
   gap: 0.4rem;
   margin-bottom: 1.15rem;
+
+  // small screens: one swipeable row, so the first project sits higher up
+  @media (max-width: 900px) {
+    flex-wrap: nowrap;
+    margin: -0.5rem calc(-1 * var(--inline-padding)) 0.65rem;
+    padding: 0.5rem var(--inline-padding);
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
 }
 
 .side-panel__jump-btn {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   min-height: 2.25rem;
   padding: 0.3rem 0.72rem;
