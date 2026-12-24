@@ -283,7 +283,7 @@ export const projects: Project[] = [
     myRole: 'Full Stack Developer',
     role: 'React · Node.js · Express · MySQL · Docker',
     year: 2026,
-    link: 'https://leave-bru.vercel.app/',
+    link: 'https://bru-leave-sandbox.vercel.app/',
     cta: 'Visit',
     summary: {
       th: 'ระบบลางานออนไลน์ที่อาร์มทำกับเพื่อน เปลี่ยนการลาด้วยกระดาษของบุคลากรให้ทำครบได้ในเว็บเดียว ตั้งแต่ยื่นใบลา รออนุมัติ ไปจนถึงออกรายงาน โดยใช้มหาวิทยาลัยราชภัฏบุรีรัมย์เป็นกรณีศึกษา',
