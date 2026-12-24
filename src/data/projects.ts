@@ -279,14 +279,14 @@ export const projects: Project[] = [
     slug: 'bru-leave',
     title: 'BRU Leave Management',
     category: 'team',
-    originLabel: { th: 'โปรเจกต์จบ · ทำกับเพื่อน', en: 'Final-year project · Team work' },
+    originLabel: { th: 'โครงงานจบการศึกษา · ทำกับเพื่อน', en: 'Final-year project · Team work' },
     myRole: 'Full Stack Developer',
     role: 'React · Node.js · Express · MySQL · Docker',
     year: 2026,
     link: 'https://leave-bru.vercel.app/',
     cta: 'Visit',
     summary: {
-      th: 'โปรเจกต์จบที่อาร์มทำกับเพื่อน เปลี่ยนการลาด้วยกระดาษของบุคลากรให้จบได้ในเว็บเดียว ตั้งแต่ยื่นใบลา รออนุมัติ ไปจนถึงออกรายงาน โดยใช้มหาวิทยาลัยราชภัฏบุรีรัมย์เป็นกรณีศึกษา',
+      th: 'ระบบลางานออนไลน์ที่อาร์มทำกับเพื่อน เปลี่ยนการลาด้วยกระดาษของบุคลากรให้ทำครบได้ในเว็บเดียว ตั้งแต่ยื่นใบลา รออนุมัติ ไปจนถึงออกรายงาน โดยใช้มหาวิทยาลัยราชภัฏบุรีรัมย์เป็นกรณีศึกษา',
       en: 'My final-year project, built with a friend. It takes staff leave off paper and into one web app, from request to approval to reports, with Buriram Rajabhat University as the case study.',
     },
     highlights: [

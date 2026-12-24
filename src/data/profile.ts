@@ -72,7 +72,7 @@ export const profile: Profile = {
       badge: { th: 'ส่วนตัว & ทีม', en: 'Personal & Team' },
       title: { th: 'งานส่วนตัว & งานทีม', en: 'Personal & team work' },
       detail: {
-        th: 'ปลั๊กอินเสียง VST3, แอปเดสก์ท็อป (Founder CANDYCORE) โปรเจกต์จบระบบลางาน และเว็บของทีม UTWO',
+        th: 'ปลั๊กอินเสียง VST3, แอปเดสก์ท็อป (Founder CANDYCORE) ระบบลางานที่เป็นโครงงานจบการศึกษา และเว็บของทีม UTWO',
         en: 'VST3 audio plugins, desktop apps (Founder of CANDYCORE), a leave management system as my final-year project, and the UTWO team website',
       },
     },
