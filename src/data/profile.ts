@@ -45,16 +45,16 @@ export const profile: Profile = {
   // first line is the lead (darker, a bit bigger); keep each line short, one idea per line
   bio: [
     {
-      th: 'สวัสดีครับ อาร์มเอง สายชอบทดลอง เจออะไรใหม่ ๆ ต้องขอลองเล่นก่อนเสมอ',
-      en: "Hi, I'm Arm. I love experimenting: if something is new, I have to try it first.",
+      th: 'สวัสดีครับ ผมอาร์ม Full Stack Developer ที่ชอบทดลองเทคโนโลยีใหม่ ๆ แล้วนำมาสร้างเป็นงานที่ใช้ได้จริง',
+      en: "Hi, I'm Arm, a full stack developer who enjoys exploring new technology and turning it into things people can use.",
     },
     {
-      th: 'พอร์ตนี้รวมทั้งงานโปรดักชันจากช่วงฝึกงานที่ IconnexWorld (บริษัท ICN) งานส่วนตัวที่สร้างเอง และเว็บของ UTWO ทีมทำเพลงที่อาร์มเป็น Mixer อยู่',
-      en: 'This portfolio brings together production work from my internship at IconnexWorld (ICN), projects I built on my own, and the website of UTWO, the music team I mix for.',
+      th: 'พอร์ตนี้รวบรวมผลงานช่วงฝึกงานที่ IconnexWorld (บริษัท ICN) ทั้งแพลตฟอร์ม B2B ระบบไลฟ์สด และเครื่องมือตัดคลิปด้วย AI รวมถึงโครงงานจบการศึกษา งานส่วนตัว และเว็บไซต์ของ UTWO ทีมทำเพลงที่ผมเป็น Mixer',
+      en: 'This portfolio covers my internship at IconnexWorld (ICN), with a B2B platform, a live streaming system and an AI video editing toolkit, along with my final-year project, personal projects, and the website of UTWO, the music team I mix for.',
     },
     {
-      th: 'ทำครบทั้งหน้าบ้าน หลังบ้าน แอปเดสก์ท็อป ไปจนถึงปลั๊กอินเสียง ถนัดเปลี่ยนงานยุ่ง ๆ ซ้ำ ๆ ให้เหลือแค่คลิกเดียว',
-      en: 'I work across frontend, backend, desktop apps and audio plugins, and I like turning messy, repetitive work into a single click.',
+      th: 'ผมพัฒนาได้ทั้งหน้าบ้าน หลังบ้าน แอปเดสก์ท็อป และปลั๊กอินเสียง โดยมุ่งเปลี่ยนงานที่ซับซ้อนและต้องทำซ้ำให้เป็นเครื่องมือที่ใช้งานง่าย',
+      en: 'I work across frontend, backend, desktop apps and audio plugins, with a focus on turning complex, repetitive work into tools that are easy to use.',
     },
   ],
   tracks: [
