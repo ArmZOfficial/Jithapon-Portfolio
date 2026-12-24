@@ -202,15 +202,15 @@ export const projects: Project[] = [
     slug: 'utwo-studio',
     title: 'UTWO Studio',
     category: 'team',
-    originLabel: 'พัฒนาเว็บให้ UTWO',
-    myRole: 'Full Stack Web & CMS Developer',
+    originLabel: 'งานทีม · Mixer @ UTWO',
+    myRole: 'Mixer & Full Stack Web Developer',
     role: 'Next.js · TypeScript · Motion · Upstash Redis',
     with: 'UTWO',
     year: 2026,
     link: 'https://utwo.site/',
     cta: 'Visit',
     summary:
-      'พัฒนาเว็บไซต์โชว์ผลงานและรับคอมมิชชันให้ทีมทำเพลงและโมชันกราฟิก UTWO พร้อมระบบหลังบ้านให้ทีมอัปเดตงาน เรทราคา และรายชื่อสมาชิกเองได้แบบเห็นพรีวิวสด',
+      'เว็บไซต์โชว์ผลงานและรับคอมมิชชันของ UTWO ทีมทำเพลงและโมชันกราฟิกที่อาร์มเป็น Mixer อยู่ และเป็นคนพัฒนาเว็บนี้ด้วย พร้อมระบบหลังบ้านให้ทีมอัปเดตงาน เรทราคา และรายชื่อสมาชิกเองได้แบบเห็นพรีวิวสด',
     highlights: [
       'แยกหมวดผลงานชัดเจนทั้ง Mix & Mastering, Music Arrangement, BGM และ Motion Graphics พร้อมดึงข้อมูลวิดีโอจาก YouTube',
       'มีหน้าหลังบ้านในตัวให้ทีมแก้ข้อความ เรทราคา และจัดลำดับผลงานได้เองโดยไม่ต้องแตะโค้ด',

@@ -28,7 +28,7 @@ const personalProjects = projects.filter((p) => p.category !== 'internship')
 const filterOptions: { value: ProjectFilter; label: string; count: number; accent: 'all' | 'internship' | 'personal' }[] = [
   { value: 'all', label: 'ทั้งหมด', count: projects.length, accent: 'all' },
   { value: 'internship', label: 'ฝึกงาน · ICN', count: internshipProjects.length, accent: 'internship' },
-  { value: 'personal', label: 'งานส่วนตัว & รับทำเว็บ', count: personalProjects.length, accent: 'personal' },
+  { value: 'personal', label: 'งานส่วนตัว & งานทีม', count: personalProjects.length, accent: 'personal' },
 ]
 
 const visibleProjects = computed(() => {
@@ -57,9 +57,9 @@ const projectGroups = computed(() => {
   if (appState.projectFilter === 'all' || appState.projectFilter === 'personal') {
     groups.push({
       id: 'personal',
-      kicker: 'Personal & Client',
-      title: 'งานส่วนตัวของอาร์ม & งานรับทำเว็บ',
-      subtitle: 'โปรเจกต์ที่สร้างเอง (รวมถึง CANDYCORE) และเว็บไซต์ที่พัฒนาให้ทีม UTWO',
+      kicker: 'Personal & Team',
+      title: 'งานส่วนตัวของอาร์ม & งานทีม',
+      subtitle: 'โปรเจกต์ที่สร้างเอง (รวมถึง CANDYCORE) และเว็บไซต์ของ UTWO ทีมที่อาร์มเป็น Mixer อยู่',
       items: personalProjects,
     })
   }
