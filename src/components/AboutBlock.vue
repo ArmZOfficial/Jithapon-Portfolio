@@ -50,6 +50,12 @@ function chooseTrack(filter: Exclude<ProjectFilter, 'all'>) {
             d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M8.34 17.34V10.17H5.95V17.34H8.34M7.15 9.19A1.39 1.39 0 1 0 7.15 6.41A1.39 1.39 0 0 0 7.15 9.19M18.05 17.34V13.4C18.05 11.29 16.92 10.02 15.17 10.02C13.84 10.02 13.18 10.75 12.86 11.28V10.17H10.48C10.51 10.89 10.48 17.34 10.48 17.34H12.86V13.33C12.86 13.11 12.88 12.9 12.94 12.74C13.11 12.31 13.5 11.86 14.16 11.86C15.02 11.86 15.67 12.52 15.67 13.55V17.34H18.05Z"
           />
         </svg>
+        <svg v-else-if="link.icon === 'resume'" class="about__social-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M13 9H18.5L13 3.5V9M6 2H14L20 8V20A2 2 0 0 1 18 22H6C4.89 22 4 21.1 4 20V4C4 2.89 4.89 2 6 2M15 18V16H6V18H15M18 14V12H6V14H18Z"
+          />
+        </svg>
         <span class="label">{{ link.label }}</span>
       </a>
       <span v-if="profile.email">

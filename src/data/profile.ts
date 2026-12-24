@@ -4,7 +4,7 @@ import type { ProjectFilter } from '@/stores/app'
 export interface ProfileLink {
   label: string
   href: string
-  icon?: 'github' | 'linkedin'
+  icon?: 'github' | 'linkedin' | 'resume'
 }
 
 export interface ProfileTrack {
@@ -95,5 +95,6 @@ export const profile: Profile = {
   links: [
     { label: 'GitHub', href: 'https://github.com/ArmZOfficial', icon: 'github' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/jithapon-sonpratas-239135435/', icon: 'linkedin' },
+    { label: 'Resume', href: '/Jithapon-Sonpratas-Resume.pdf', icon: 'resume' },
   ],
 }
