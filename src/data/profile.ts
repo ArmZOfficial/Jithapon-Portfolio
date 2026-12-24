@@ -91,6 +91,7 @@ export const profile: Profile = {
       items: ['Rust', 'C++', 'Python', 'Tauri', 'Electron', 'FFmpeg'],
     },
   ],
+  email: 'jithaponsonprates@gmail.com',
   links: [
     { label: 'GitHub', href: 'https://github.com/ArmZOfficial', icon: 'github' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/jithapon-sonpratas-239135435/', icon: 'linkedin' },

@@ -88,6 +88,13 @@ const bounce = () => emailSplit && !timeline?.isActive() && bounceChars(emailSpl
   background: none;
   padding: 0;
   text-align: left;
+  white-space: nowrap;
+
+  /* the address must stay on one line down to 320px screens */
+  @media (max-width: 480px) {
+    min-height: 2.75rem;
+    font-size: 3.6vw;
+  }
 
   &:hover .copy__icon,
   &:focus-visible .copy__icon {
