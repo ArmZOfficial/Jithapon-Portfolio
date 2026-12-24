@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useTemplateRef } from 'vue'
 import type { Project } from '@/data/projects'
+import { t } from '@/i18n'
 import { gsap } from '@/utils/gsap'
-import { prefersReducedMotion } from '@/stores/app'
+import { appState, prefersReducedMotion } from '@/stores/app'
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const scrim = useTemplateRef<HTMLDivElement>('scrim')
@@ -12,7 +13,10 @@ const project = shallowRef<Project | null>(null)
 const index = ref(0)
 const imageFailed = ref(false)
 const image = computed(() => project.value?.images[index.value])
-const caption = computed(() => project.value?.imageCaptions?.[index.value] ?? '')
+const caption = computed(() => {
+  const text = project.value?.imageCaptions?.[index.value]
+  return text ? t(text) : ''
+})
 const count = computed(() => project.value?.images.length ?? 0)
 let trigger: HTMLButtonElement | null = null
 let timeline: gsap.core.Timeline | null = null
@@ -179,7 +183,7 @@ defineExpose({ open, close })
       </div>
 
       <footer v-if="caption || count > 1" class="lightbox__footer">
-        <p v-if="caption" class="lightbox__caption" lang="th">{{ caption }}</p>
+        <p v-if="caption" class="lightbox__caption" :lang="appState.lang">{{ caption }}</p>
         <div v-if="count > 1" class="lightbox__controls">
           <button class="lightbox__button" type="button" aria-label="Previous screenshot" data-pop @click="step(-1)">
             <svg class="lightbox__icon" viewBox="0 0 20 14" aria-hidden="true">

@@ -106,44 +106,44 @@ watch(
   { flush: 'post' },
 )
 
-// The open panel lives in the URL (#work, or #<project slug>), so Back closes it and a project can be linked to.
+// The open panel lives in the URL (/#work, or /work/<project slug>), so Back closes it and a project can be linked to.
 const route = useRoute()
 const router = useRouter()
-const hashSlug = computed(() => projects.find(({ slug }) => route.hash === `#${slug}`)?.slug)
-const isPanelHash = computed(() => route.hash === '#work' || !!hashSlug.value)
+const linkedSlug = computed(() => projects.find(({ slug }) => route.params.slug === slug)?.slug)
+const isPanelUrl = computed(() => route.hash === '#work' || !!linkedSlug.value)
 
-async function followHash() {
+async function followUrl() {
   const wasOpen = appState.panelOpen
-  appState.panelOpen = isPanelHash.value
-  if (!hashSlug.value) return
+  appState.panelOpen = isPanelUrl.value
+  if (!linkedSlug.value) return
   await nextTick()
-  sidePanel.value?.jumpTo(hashSlug.value, wasOpen)
+  sidePanel.value?.jumpTo(linkedSlug.value, wasOpen)
 }
 
 watch(
-  () => route.hash,
+  [() => route.path, () => route.hash],
   () => {
-    if (appState.phase !== 'loading') followHash()
+    if (appState.phase !== 'loading') followUrl()
   },
 )
 
 watch(
   () => appState.panelOpen,
   (open) => {
-    if (open === isPanelHash.value) return
+    if (open === isPanelUrl.value) return
     if (open) {
-      router.push({ query: route.query, hash: '#work' })
+      router.push({ name: 'home', query: route.query, hash: '#work' })
       return
     }
     // opened from the hero: step back to it. Landed straight on a panel link: there is nothing of ours behind it.
     const back: unknown = window.history.state?.back
-    if (typeof back === 'string' && !back.includes('#')) router.back()
-    else router.replace({ query: route.query, hash: '' })
+    if (typeof back === 'string' && /^\/(\?[^#]*)?$/.test(back)) router.back()
+    else router.replace({ name: 'home', query: route.query })
   },
 )
 
 function showProjectInUrl(slug: string) {
-  router.replace({ query: route.query, hash: `#${slug}` })
+  router.replace({ name: 'project', params: { slug }, query: route.query })
 }
 
 // UI chrome drops in once the loader has left
@@ -159,7 +159,7 @@ watch(
       ease: 'back.out(2)',
       stagger: 0.1,
     })
-    if (isPanelHash.value) followHash()
+    if (isPanelUrl.value) followUrl()
   },
 )
 </script>

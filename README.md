@@ -110,7 +110,8 @@ src/
 | File | What goes in it |
 | --- | --- |
 | `src/data/profile.ts` | Name, title, bio, links, email (enables a copy-to-clipboard button) |
-| `src/data/projects.ts` | Projects: title, role, year, link, screenshots, optional `media` video |
+| `src/data/projects.ts` | Projects: title, role, year, link, screenshots, optional `media` video. Written text has a `th` and an `en` version |
+| `public/og/<slug>.jpg` | Link preview picture for `/work/<slug>`: 1200 × 630 |
 | `src/theme.ts` | Light and dark palettes |
 | `public/sprites/mascot.webp` | Your own mascot art: 1024 × 1024, a 4 × 4 grid of 256 px cells. Cell order is in `mascotAtlas.ts` |
 | `public/sprites/props.webp` | Props art: 1024 × 768, a 4 × 3 grid. Cell order is in `propsAtlas.ts` |

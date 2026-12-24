@@ -4,6 +4,7 @@ import CtaLink from './CtaLink.vue'
 import TechIcon from './TechIcon.vue'
 import { appState } from '@/stores/app'
 import type { Project } from '@/data/projects'
+import { t } from '@/i18n'
 
 const props = defineProps<{ project: Project; index: number }>()
 const numberLabel = computed(() => String(props.index).padStart(2, '0'))
@@ -49,7 +50,7 @@ function leaveProject() {
   >
     <div class="project__origin-row">
       <span class="project__num label" aria-hidden="true">{{ numberLabel }}</span>
-      <span class="project__origin" :class="`is-${project.category}`" lang="th">{{ project.originLabel }}</span>
+      <span class="project__origin" :class="`is-${project.category}`" :lang="appState.lang">{{ t(project.originLabel) }}</span>
     </div>
 
     <div class="project__head">
@@ -68,7 +69,7 @@ function leaveProject() {
     <p class="project__meta">
       <span class="project__year label">{{ project.year }}</span>
       <span class="project__my-role">{{ project.myRole }}</span>
-      <span v-if="project.period" class="project__period" lang="th">· {{ project.period }}</span>
+      <span v-if="project.period" class="project__period" :lang="appState.lang">· {{ t(project.period) }}</span>
     </p>
     <ul class="project__stack" aria-label="Built with">
       <li v-for="tool in stack" :key="tool" class="project__tag">
@@ -77,29 +78,30 @@ function leaveProject() {
       </li>
     </ul>
 
-    <p class="project__summary" lang="th">{{ project.summary }}</p>
+    <p class="project__summary" :lang="appState.lang">{{ t(project.summary) }}</p>
 
-    <ul class="project__highlights" lang="th">
-      <li v-for="point in project.highlights" :key="point">{{ point }}</li>
+    <ul class="project__highlights" :lang="appState.lang">
+      <li v-for="(point, i) in project.highlights" :key="i">{{ t(point) }}</li>
     </ul>
 
-    <details v-if="project.backend" class="project__backend" lang="th">
+    <details v-if="project.backend" class="project__backend" :lang="appState.lang">
       <summary class="project__backend-label">
         <svg class="project__backend-icon" viewBox="0 0 20 14" aria-hidden="true">
           <path d="M6.5 2.5 L2 7 L6.5 11.5 M13.5 2.5 L18 7 L13.5 11.5 M11.2 1.8 L8.8 12.2" />
         </svg>
-        เบื้องหลังระบบ
+        {{ t({ th: 'เบื้องหลังระบบ', en: 'Under the hood' }) }}
         <svg class="project__backend-chevron" viewBox="0 0 14 10" aria-hidden="true">
           <path d="M2 2.5 L7 7.5 L12 2.5" />
         </svg>
       </summary>
-      <p>{{ project.backend }}</p>
+      <p>{{ t(project.backend) }}</p>
     </details>
 
-    <div v-if="project.replays?.length" class="project__replays" lang="th">
+    <div v-if="project.replays?.length" class="project__replays" :lang="appState.lang">
       <span class="project__replays-label">
         <TechIcon name="Facebook Live" class="project__replays-icon" />
-        ชมไลฟ์ย้อนหลัง Facebook Live ({{ project.replays.length }} คลิป)
+        {{ t({ th: 'ชมไลฟ์ย้อนหลัง Facebook Live', en: 'Watch the Facebook Live replays' }) }}
+        ({{ project.replays.length }} {{ t({ th: 'คลิป', en: 'clips' }) }})
       </span>
       <div class="project__replay-list">
         <a
@@ -113,7 +115,7 @@ function leaveProject() {
           <svg class="project__replay-play" viewBox="0 0 16 16" aria-hidden="true">
             <path d="M4.5 3 L13 8 L4.5 13 Z" />
           </svg>
-          <span>{{ replay.label }}</span>
+          <span>{{ t(replay.label) }}</span>
         </a>
       </div>
     </div>
@@ -129,9 +131,9 @@ function leaveProject() {
         @click="preview(i, $event)"
       >
         <span class="project__photo">
-          <img :src="src" :alt="project.imageCaptions?.[i] ?? `${project.title} screenshot ${i + 1}`" loading="lazy" decoding="async" />
+          <img :src="src" :alt="project.imageCaptions?.[i] ? t(project.imageCaptions[i]) : `${project.title} screenshot ${i + 1}`" loading="lazy" decoding="async" />
         </span>
-        <span v-if="project.imageCaptions?.[i]" class="project__caption" lang="th">{{ project.imageCaptions[i] }}</span>
+        <span v-if="project.imageCaptions?.[i]" class="project__caption" :lang="appState.lang">{{ t(project.imageCaptions[i]) }}</span>
         <span class="project__zoom" aria-hidden="true">+</span>
       </button>
     </div>

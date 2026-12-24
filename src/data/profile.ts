@@ -1,3 +1,4 @@
+import type { Localized } from '@/i18n'
 import type { ProjectFilter } from '@/stores/app'
 
 export interface ProfileLink {
@@ -8,9 +9,9 @@ export interface ProfileLink {
 
 export interface ProfileTrack {
   filter: Exclude<ProjectFilter, 'all'>
-  badge: string
-  title: string
-  detail: string
+  badge: Localized
+  title: Localized
+  detail: Localized
 }
 
 export interface StackGroup {
@@ -28,7 +29,7 @@ export interface Profile {
   title: string
   city?: string
   greeting: string
-  bio: string[]
+  bio: Localized[]
   tracks: ProfileTrack[]
   stackGroups: StackGroup[]
   links: ProfileLink[]
@@ -43,22 +44,37 @@ export const profile: Profile = {
   greeting: "Hello, I'm",
   // first line is the lead (darker, a bit bigger); keep each line short, one idea per line
   bio: [
-    'สวัสดีครับ อาร์มเอง สายชอบทดลอง เจออะไรใหม่ ๆ ต้องขอลองเล่นก่อนเสมอ',
-    'พอร์ตนี้รวมทั้งงานโปรดักชันจากช่วงฝึกงานที่ IconnexWorld (บริษัท ICN) งานส่วนตัวที่สร้างเอง และเว็บของ UTWO ทีมทำเพลงที่อาร์มเป็น Mixer อยู่',
-    'ทำครบทั้งหน้าบ้าน หลังบ้าน แอปเดสก์ท็อป ไปจนถึงปลั๊กอินเสียง ถนัดเปลี่ยนงานยุ่ง ๆ ซ้ำ ๆ ให้เหลือแค่คลิกเดียว',
+    {
+      th: 'สวัสดีครับ อาร์มเอง สายชอบทดลอง เจออะไรใหม่ ๆ ต้องขอลองเล่นก่อนเสมอ',
+      en: "Hi, I'm Arm. I love experimenting: if something is new, I have to try it first.",
+    },
+    {
+      th: 'พอร์ตนี้รวมทั้งงานโปรดักชันจากช่วงฝึกงานที่ IconnexWorld (บริษัท ICN) งานส่วนตัวที่สร้างเอง และเว็บของ UTWO ทีมทำเพลงที่อาร์มเป็น Mixer อยู่',
+      en: 'This portfolio brings together production work from my internship at IconnexWorld (ICN), projects I built on my own, and the website of UTWO, the music team I mix for.',
+    },
+    {
+      th: 'ทำครบทั้งหน้าบ้าน หลังบ้าน แอปเดสก์ท็อป ไปจนถึงปลั๊กอินเสียง ถนัดเปลี่ยนงานยุ่ง ๆ ซ้ำ ๆ ให้เหลือแค่คลิกเดียว',
+      en: 'I work across frontend, backend, desktop apps and audio plugins, and I like turning messy, repetitive work into a single click.',
+    },
   ],
   tracks: [
     {
       filter: 'internship',
-      badge: 'ฝึกงาน · ICN',
-      title: 'IconnexWorld (บริษัท ICN)',
-      detail: 'พัฒนา SpaceConnex, สร้าง Iconnex Live, คุมไลฟ์หน้างานจริงที่ FD EXPO 2026 และทำ PromptCut ให้ AI ตัดคลิป',
+      badge: { th: 'ฝึกงาน · ICN', en: 'Internship · ICN' },
+      title: { th: 'IconnexWorld (บริษัท ICN)', en: 'IconnexWorld (ICN)' },
+      detail: {
+        th: 'พัฒนา SpaceConnex, สร้าง Iconnex Live, คุมไลฟ์หน้างานจริงที่ FD EXPO 2026 และทำ PromptCut ให้ AI ตัดคลิป',
+        en: 'Worked on SpaceConnex, built Iconnex Live, ran the live stream on site at FD EXPO 2026, and made PromptCut so AI can edit clips',
+      },
     },
     {
       filter: 'personal',
-      badge: 'ส่วนตัว & ทีม',
-      title: 'งานส่วนตัว & งานทีม',
-      detail: 'ปลั๊กอินเสียง VST3, แอปเดสก์ท็อป (Founder CANDYCORE) และเว็บของทีม UTWO',
+      badge: { th: 'ส่วนตัว & ทีม', en: 'Personal & Team' },
+      title: { th: 'งานส่วนตัว & งานทีม', en: 'Personal & team work' },
+      detail: {
+        th: 'ปลั๊กอินเสียง VST3, แอปเดสก์ท็อป (Founder CANDYCORE) และเว็บของทีม UTWO',
+        en: 'VST3 audio plugins, desktop apps (Founder of CANDYCORE) and the UTWO team website',
+      },
     },
   ],
   stackGroups: [

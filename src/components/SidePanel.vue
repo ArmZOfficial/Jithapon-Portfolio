@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import AboutBlock from './AboutBlock.vue'
+import LangSwitch from './LangSwitch.vue'
 import ProjectItem from './ProjectItem.vue'
 import ProjectLightbox from './ProjectLightbox.vue'
 import StackBlock from './StackBlock.vue'
 import ThemeSwitch from './ThemeSwitch.vue'
 import { appState, prefersReducedMotion, type ProjectFilter } from '@/stores/app'
 import { projects, type Project } from '@/data/projects'
+import { t, type Localized } from '@/i18n'
 import { gsap, splitChars, type SplitText } from '@/utils/gsap'
 import { markerFontReady } from '@/utils/fonts'
 
@@ -25,10 +27,10 @@ let alive = true
 const internshipProjects = projects.filter((p) => p.category === 'internship')
 const personalProjects = projects.filter((p) => p.category !== 'internship')
 
-const filterOptions: { value: ProjectFilter; label: string; count: number; accent: 'all' | 'internship' | 'personal' }[] = [
-  { value: 'all', label: 'ทั้งหมด', count: projects.length, accent: 'all' },
-  { value: 'internship', label: 'ฝึกงาน · ICN', count: internshipProjects.length, accent: 'internship' },
-  { value: 'personal', label: 'งานส่วนตัว & งานทีม', count: personalProjects.length, accent: 'personal' },
+const filterOptions: { value: ProjectFilter; label: Localized; count: number; accent: 'all' | 'internship' | 'personal' }[] = [
+  { value: 'all', label: { th: 'ทั้งหมด', en: 'All' }, count: projects.length, accent: 'all' },
+  { value: 'internship', label: { th: 'ฝึกงาน · ICN', en: 'Internship · ICN' }, count: internshipProjects.length, accent: 'internship' },
+  { value: 'personal', label: { th: 'งานส่วนตัว & งานทีม', en: 'Personal & team' }, count: personalProjects.length, accent: 'personal' },
 ]
 
 const visibleProjects = computed(() => {
@@ -49,8 +51,11 @@ const projectGroups = computed(() => {
     groups.push({
       id: 'internship',
       kicker: 'Internship · ICN',
-      title: 'งานฝึกงานที่ IconnexWorld (บริษัท ICN)',
-      subtitle: 'ระบบโปรดักชันจริงที่พัฒนาและส่งมอบให้ทีมใช้งานระหว่างฝึกงาน',
+      title: t({ th: 'งานฝึกงานที่ IconnexWorld (บริษัท ICN)', en: 'Internship work at IconnexWorld (ICN)' }),
+      subtitle: t({
+        th: 'ระบบโปรดักชันจริงที่พัฒนาและส่งมอบให้ทีมใช้งานระหว่างฝึกงาน',
+        en: 'Real production systems built and handed over to the team during my internship',
+      }),
       items: internshipProjects,
     })
   }
@@ -58,8 +63,11 @@ const projectGroups = computed(() => {
     groups.push({
       id: 'personal',
       kicker: 'Personal & Team',
-      title: 'งานส่วนตัวของอาร์ม & งานทีม',
-      subtitle: 'โปรเจกต์ที่สร้างเอง (รวมถึง CANDYCORE) และเว็บไซต์ของ UTWO ทีมที่อาร์มเป็น Mixer อยู่',
+      title: t({ th: 'งานส่วนตัวของอาร์ม & งานทีม', en: "Arm's personal & team work" }),
+      subtitle: t({
+        th: 'โปรเจกต์ที่สร้างเอง (รวมถึง CANDYCORE) และเว็บไซต์ของ UTWO ทีมที่อาร์มเป็น Mixer อยู่',
+        en: 'Projects I built myself (including CANDYCORE) and the website of UTWO, the team I mix for',
+      }),
       items: personalProjects,
     })
   }
@@ -236,6 +244,7 @@ watch(
         </svg>
         close
       </button>
+      <LangSwitch />
       <ThemeSwitch />
     </header>
 
@@ -250,7 +259,7 @@ watch(
           <span class="side-panel__count label" data-reveal>{{ visibleProjects.length }}</span>
         </div>
 
-        <div class="side-panel__filters" role="group" aria-label="Filter projects by source" lang="th" data-reveal>
+        <div class="side-panel__filters" role="group" aria-label="Filter projects by source" :lang="appState.lang" data-reveal>
           <button
             v-for="option in filterOptions"
             :key="option.value"
@@ -260,7 +269,7 @@ watch(
             :aria-pressed="appState.projectFilter === option.value"
             @click="setFilter(option.value)"
           >
-            <span>{{ option.label }}</span>
+            <span>{{ t(option.label) }}</span>
             <span class="side-panel__filter-count">{{ option.count }}</span>
           </button>
         </div>
@@ -280,7 +289,7 @@ watch(
 
         <div class="side-panel__groups">
           <section v-for="group in projectGroups" :key="group.id" class="side-panel__group" :class="`is-${group.id}`">
-            <header class="side-panel__group-head" lang="th">
+            <header class="side-panel__group-head" :lang="appState.lang">
               <span class="side-panel__group-kicker label">{{ group.kicker }}</span>
               <h4 class="side-panel__group-title">{{ group.title }}</h4>
               <p class="side-panel__group-sub">{{ group.subtitle }}</p>

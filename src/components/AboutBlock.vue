@@ -3,6 +3,7 @@ import CopyEmail from './CopyEmail.vue'
 import StackBlock from './StackBlock.vue'
 import { profile } from '@/data/profile'
 import { projects } from '@/data/projects'
+import { t } from '@/i18n'
 import { appState, type ProjectFilter } from '@/stores/app'
 
 const emit = defineEmits<{ selectTrack: [filter: ProjectFilter] }>()
@@ -56,13 +57,13 @@ function chooseTrack(filter: Exclude<ProjectFilter, 'all'>) {
       </span>
     </div>
 
-    <div v-if="profile.bio.length" class="about__bio text" lang="th">
-      <p v-for="(line, i) in profile.bio" :key="i" data-reveal>{{ line }}</p>
+    <div v-if="profile.bio.length" class="about__bio text" :lang="appState.lang">
+      <p v-for="(line, i) in profile.bio" :key="i" data-reveal>{{ t(line) }}</p>
     </div>
 
     <div v-if="profile.tracks.length" class="about__tracks-wrap" data-reveal>
       <p class="about__label label">In this portfolio</p>
-      <div class="about__tracks" lang="th">
+      <div class="about__tracks" :lang="appState.lang">
         <button
           v-for="track in profile.tracks"
           :key="track.filter"
@@ -73,13 +74,17 @@ function chooseTrack(filter: Exclude<ProjectFilter, 'all'>) {
           @click="chooseTrack(track.filter)"
         >
           <span class="about__track-top">
-            <span class="about__track-badge">{{ track.badge }}</span>
-            <span class="about__track-count">{{ countByFilter[track.filter] }} งาน</span>
+            <span class="about__track-badge">{{ t(track.badge) }}</span>
+            <span class="about__track-count">{{ countByFilter[track.filter] }} {{ t({ th: 'งาน', en: 'projects' }) }}</span>
           </span>
-          <strong class="about__track-title">{{ track.title }}</strong>
-          <span class="about__track-detail">{{ track.detail }}</span>
+          <strong class="about__track-title">{{ t(track.title) }}</strong>
+          <span class="about__track-detail">{{ t(track.detail) }}</span>
           <span class="about__track-cta" aria-hidden="true">
-            {{ appState.projectFilter === track.filter ? 'คลิกอีกครั้งเพื่อแสดงทั้งหมด ×' : 'ดูงานกลุ่มนี้ ↓' }}
+            {{
+              appState.projectFilter === track.filter
+                ? t({ th: 'คลิกอีกครั้งเพื่อแสดงทั้งหมด ×', en: 'Click again to show all ×' })
+                : t({ th: 'ดูงานกลุ่มนี้ ↓', en: 'See this group ↓' })
+            }}
           </span>
         </button>
       </div>
