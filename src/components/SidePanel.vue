@@ -414,6 +414,10 @@ watch(
     -webkit-mask: var(--squiggle) repeat-x left center / 40px 10px;
     mask: var(--squiggle) repeat-x left center / 40px 10px;
   }
+
+  @media (max-width: 360px) {
+    gap: 0.25rem;
+  }
 }
 
 .side-panel__close {
@@ -429,6 +433,10 @@ watch(
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
+  }
+
+  @media (max-width: 360px) {
+    padding-inline: 0.5rem;
   }
 }
 

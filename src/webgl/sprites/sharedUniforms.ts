@@ -24,6 +24,6 @@ export function updateSharedUniforms(
   _delta: number,
   reducedMotion: boolean,
 ) {
-  s.uTime.value = elapsed
+  s.uTime.value = elapsed % 60 // same clock as Background.ts
   s.uBoilFps.value = reducedMotion ? 0 : BOIL_FPS
 }

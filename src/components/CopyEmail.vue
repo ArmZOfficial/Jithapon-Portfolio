@@ -46,12 +46,14 @@ function celebrate() {
     .fromTo(
       emailSplit.chars,
       { yPercent: 110, opacity: 0 },
-      { yPercent: 0, opacity: 1, duration: 0.4, ease: 'back.out(2)', stagger: 0.012 },
+      // immediateRender would hide the address before the first tween can slide it out
+      { yPercent: 0, opacity: 1, duration: 0.4, ease: 'back.out(2)', stagger: 0.012, immediateRender: false },
       '-=0.1',
     )
 }
 
 async function copy() {
+  status.value = '' // so a second copy is announced too
   try {
     await navigator.clipboard.writeText(props.email)
     status.value = 'Email copied to clipboard'
@@ -89,11 +91,10 @@ const bounce = () => emailSplit && !timeline?.isActive() && bounceChars(emailSpl
   padding: 0;
   text-align: left;
   white-space: nowrap;
+  font-size: min(1rem, 4.8cqi); // keeps the address on one line in any column width
 
-  /* the address must stay on one line down to 320px screens */
   @media (max-width: 480px) {
     min-height: 2.75rem;
-    font-size: 3.6vw;
   }
 
   &:hover .copy__icon,

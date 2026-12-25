@@ -33,7 +33,14 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="webgl">
-    <canvas v-show="!failed" ref="canvas" class="webgl__canvas" aria-hidden="true" />
+    <canvas
+      v-show="!failed"
+      ref="canvas"
+      class="webgl__canvas"
+      aria-hidden="true"
+      @webglcontextlost="failed = true"
+      @webglcontextrestored="failed = false"
+    />
     <div v-if="failed" class="webgl__fallback" aria-hidden="true">
       <p class="title">Hello, my name is {{ profile.name }}</p>
       <p>{{ profile.title }}</p>

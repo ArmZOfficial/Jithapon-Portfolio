@@ -103,7 +103,9 @@ function chooseTrack(filter: Exclude<ProjectFilter, 'all'>) {
 <style scoped lang="scss">
 .about {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.85rem;
+  container-type: inline-size; // the email is sized to this column (CopyEmail.vue)
 }
 
 .about__head {

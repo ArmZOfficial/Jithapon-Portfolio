@@ -140,8 +140,8 @@ defineExpose({ open, close })
     @close="onClose"
     @cancel.prevent="close"
     @keydown.esc.stop
-    @keydown.left.prevent="step(-1)"
-    @keydown.right.prevent="step(1)"
+    @keydown.left.exact.prevent="step(-1)"
+    @keydown.right.exact.prevent="step(1)"
   >
     <div ref="scrim" class="lightbox__scrim" aria-hidden="true" @click="close" />
 
@@ -177,6 +177,7 @@ defineExpose({ open, close })
           :key="image"
           :src="image"
           :alt="caption || `${project.title} screenshot ${index + 1}`"
+          :lang="caption ? appState.lang : undefined"
           decoding="async"
           @error="imageFailed = true"
         />

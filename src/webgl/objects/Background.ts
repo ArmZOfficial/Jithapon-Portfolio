@@ -54,7 +54,7 @@ export class Background {
 
   update(delta: number) {
     const u = this.mesh.material.uniforms
-    u.uTime.value = this.exp.elapsed
+    u.uTime.value = this.exp.elapsed % 60 // the shader's noise loses precision as time grows
     u.uBoilFps.value = this.exp.reducedMotion ? 0 : 8
     u.uMouse.value.copy(this.exp.mouse.current)
     u.uHover.value = damp(u.uHover.value, appState.hoveredProject ? 1 : 0, 8, delta)

@@ -109,7 +109,7 @@ watch(
 // The open panel lives in the URL (/#work, or /work/<project slug>), so Back closes it and a project can be linked to.
 const route = useRoute()
 const router = useRouter()
-const linkedSlug = computed(() => projects.find(({ slug }) => route.params.slug === slug)?.slug)
+const linkedSlug = computed(() => projects.find(({ slug }) => String(route.params.slug).toLowerCase() === slug)?.slug)
 const isPanelUrl = computed(() => route.hash === '#work' || !!linkedSlug.value)
 
 async function followUrl() {
@@ -270,6 +270,11 @@ watch(
     top: max(0.85rem, env(safe-area-inset-top));
     right: max(0.85rem, env(safe-area-inset-right));
   }
+}
+
+// the phone under this button is not drawn while the graphics are lost
+:global(body:has(.webgl__fallback) .home__phone-preview) {
+  display: none;
 }
 
 .home__phone-preview {

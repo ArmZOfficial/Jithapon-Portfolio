@@ -59,7 +59,7 @@ export class Interaction {
   }
 
   private canGrab(e: PointerEvent) {
-    if (appState.phase !== 'ready') return false
+    if (appState.phase !== 'ready' || this.exp.renderer.getContext().isContextLost()) return false
     return !(e.target instanceof Element && e.target.closest(BLOCKING))
   }
 
@@ -92,7 +92,9 @@ export class Interaction {
   private onMove = (e: PointerEvent) => {
     const [x, y] = this.toScene(e)
     if (this.active) {
-      if (this.isOwnPointer(e)) this.active.drag(x, y)
+      // a context menu can swallow the release: let go once the button is up
+      if (e.pointerId === this.pointerId && e.pointerType === 'mouse' && !(e.buttons & 1)) this.cancel()
+      else if (this.isOwnPointer(e)) this.active.drag(x, y)
       return
     }
     if (e.pointerType !== 'mouse') return

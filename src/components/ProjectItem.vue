@@ -27,9 +27,12 @@ function preview(index: number, event: MouseEvent) {
   if (trigger instanceof HTMLButtonElement) emit('preview', props.project, index, trigger)
 }
 
+// A tap also fires mouseenter and focusin, and would then hold the scroll tracking until the next tap.
+const canHover = window.matchMedia('(hover: hover)').matches
+
 // Keep the preview selected while the visitor moves from the project to the phone.
 function selectProject() {
-  appState.hoveredProject = props.project.slug
+  if (canHover) appState.hoveredProject = props.project.slug
   appState.activeProject = props.project.slug
 }
 
@@ -131,7 +134,13 @@ function leaveProject() {
         @click="preview(i, $event)"
       >
         <span class="project__photo">
-          <img :src="src" :alt="project.imageCaptions?.[i] ? t(project.imageCaptions[i]) : `${project.title} screenshot ${i + 1}`" loading="lazy" decoding="async" />
+          <img
+            :src="src"
+            :alt="project.imageCaptions?.[i] ? t(project.imageCaptions[i]) : `${project.title} screenshot ${i + 1}`"
+            :lang="project.imageCaptions?.[i] ? appState.lang : undefined"
+            loading="lazy"
+            decoding="async"
+          />
         </span>
         <span v-if="project.imageCaptions?.[i]" class="project__caption" :lang="appState.lang">{{ t(project.imageCaptions[i]) }}</span>
         <span class="project__zoom" aria-hidden="true">+</span>

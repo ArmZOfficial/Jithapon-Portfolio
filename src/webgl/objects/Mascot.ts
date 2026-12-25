@@ -285,10 +285,19 @@ export class Mascot implements Grabbable {
   private onTilt = (e: DeviceOrientationEvent) => {
     if (e.gamma === null || e.beta === null) return
     this.hasTilt = true
+    // the sensor axes stay with the device, so swap them when the screen is turned sideways
+    const angle = window.screen.orientation?.angle
+    let { beta, gamma } = e
+    // gamma stops at ±90 and flips there with beta: undo that, or the eyes snap when a sideways phone passes upright
+    if ((angle === 90 || angle === 270) && Math.abs(beta) > 90) {
+      beta = Math.sign(beta) * 180 - beta
+      gamma -= (Math.sign(gamma) || 1) * 180
+    }
+    const [side, forward] = angle === 90 ? [beta, -gamma] : angle === 270 ? [-beta, gamma] : [gamma, beta]
     // phone held at ~45°: left/right tilt → look sideways, forward/back → up/down
     this.tilt2.set(
-      THREE.MathUtils.clamp(e.gamma / 30, -1, 1),
-      THREE.MathUtils.clamp((45 - e.beta) / 30, -1, 1),
+      THREE.MathUtils.clamp(side / 30, -1, 1),
+      THREE.MathUtils.clamp((45 - forward) / 30, -1, 1),
     )
   }
 
